@@ -161,6 +161,9 @@
     "칼마디영양제"
   ],
   "heroPhoto": "nutrient-magnesium-1",
-  "picks": [],
+  "picks": [
+    "magnesium-1",
+    "magnesium-2"
+  ],
   "order": 17
 }

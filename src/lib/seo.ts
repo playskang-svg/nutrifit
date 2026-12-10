@@ -57,4 +57,4 @@ export const publisher = {
 }
 
 // The search title keeps the page's primary keyword even when the display name differs.
-export const keywordTitle = (name: string, keyword: string) => (name.includes(keyword) ? name : `${name} · ${keyword}`)
+export const keywordTitle = (name: string, keyword: string) => (name.includes(keyword) ? name : keyword.startsWith(name) ? keyword : `${name} · ${keyword}`)

@@ -11193,5 +11193,47 @@
       "collectedAt": "2026-11-07"
     },
     "checkedAt": "2026-11-07"
+  },
+  {
+    "id": "magnesium-1",
+    "kind": "supplement",
+    "name": "본사직영 여에스더 마그네슘 l 신경 근육 마그네슘 x 에너지 활력 비타민B군, 3개, 30정",
+    "brand": "여에스더",
+    "coupangProductId": 9737544649,
+    "link": "p-9737544649",
+    "image": "/products/9737544649.webp",
+    "form": "tablet",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "마그네슘에 비타민B군을 더한 제품(3개, 30정)",
+    "ulChecked": false,
+    "price": {
+      "value": 26640,
+      "unit": "pack",
+      "collectedAt": "2026-12-10"
+    },
+    "checkedAt": "2026-12-10"
+  },
+  {
+    "id": "magnesium-2",
+    "kind": "supplement",
+    "name": "솔가 마그네슘 비타민 B6 포함 타블렛, 100정, 1개",
+    "brand": "솔가",
+    "coupangProductId": 7263914074,
+    "link": "p-7263914074",
+    "image": "/products/7263914074.webp",
+    "form": "tablet",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "비타민B6가 함께 든 정제(100정)",
+    "ulChecked": false,
+    "price": {
+      "value": 9760,
+      "unit": "pack",
+      "collectedAt": "2026-12-10"
+    },
+    "checkedAt": "2026-12-10"
   }
 ]
