@@ -20,8 +20,9 @@ export function Mascot({ size = 36 }: { size?: number }) {
 
 // Bottom purple band (rises after scrolling) + floating '질문하기' + back-to-top.
 export function SiteChrome() {
+  // Reference behaviour: the desktop band rises on the first scroll and then stays; back-to-top hides at the very top.
   const [shown, setShown] = useState(false)
-  const [closed, setClosed] = useState(false)
+  const [atTop, setAtTop] = useState(true)
   const pathname = usePathname() || '/'
   // GA4 affiliate_click for every Coupang card/button (a[data-aff]); 90-day click events were too few to judge.
   useEffect(() => {
@@ -41,36 +42,41 @@ export function SiteChrome() {
     return () => document.removeEventListener('click', onClick, true)
   }, [])
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > 240)
+    const onScroll = () => {
+      const y = window.scrollY
+      setAtTop(y <= 0)
+      if (y > 0) setShown(true)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  const hideBand = closed || pathname.startsWith('/analysis') || pathname.startsWith('/partnership') || pathname.startsWith('/login')
+  const hideBand = pathname.startsWith('/analysis') || pathname.startsWith('/partnership') || pathname.startsWith('/login')
   const band = !hideBand
   return (
     <>
       <div aria-hidden={!band} className={`nf-band${band ? ' is-on' : ''}${shown ? ' is-scrolled' : ''}`}>
-        <div className="nf-band__in">
+        <div aria-hidden="true" className="nf-band__fade" />
+      <div className="nf-band__in">
           <div className="nf-band__txt">공식 섭취기준으로 내 영양제 점검</div>
           <Link className="nf-band__cta" href="/analysis" tabIndex={band ? 0 : -1}>
-            내 영양제 <b>무료 조합 분석</b> <span aria-hidden="true">›</span>
+            영양제 조합 분석하기
           </Link>
           <Link aria-label="조합 분석 바로가기" className="nf-band__qr" href="/analysis" tabIndex={band ? 0 : -1}>
-            <Mascot size={40} />
+            <Mascot size={44} />
           </Link>
-          <button aria-label="띠 닫기" className="nf-band__x" onClick={() => setClosed(true)} tabIndex={band ? 0 : -1} type="button">
-            ✕
-          </button>
         </div>
       </div>
       <Link className={`nf-ask${band ? ' is-up' : ''}${shown ? ' is-scrolled' : ''}`} href="/qna#ask">
         <Mascot />
         <span>질문하기</span>
       </Link>
-      {shown ? (
+      {!atTop ? (
         <button aria-label="맨 위로" className={band ? 'nf-top is-up' : 'nf-top'} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} type="button">
-          ↑
+          <svg aria-hidden="true" height="50" viewBox="0 0 50 50" width="50">
+            <circle cx="25" cy="25" fill="#fff" r="24.5" stroke="#9ba1aa" strokeWidth="1" />
+            <path d="M20.5 27l4.5-4.5 4.5 4.5" fill="none" stroke="#535968" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+          </svg>
         </button>
       ) : null}
     </>

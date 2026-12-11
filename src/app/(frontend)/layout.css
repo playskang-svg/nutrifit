@@ -1605,3 +1605,526 @@ body {
     margin-top: 20px;
   }
 }
+
+/* ---------- Floating components, reference-measured 2026-12-11 (component spec) ---------- */
+/* 질문하기: 135x56 pill, #F4F2FF, 0.8px #A084FF border, r30, shadow 0 2px 10px rgba(70,56,147,.2), icon 36, label 16/700 #8760F4 22.4px */
+.nf-ask {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  height: 56px;
+  padding: 0 18px 0 16px;
+  border: 0.8px solid #a084ff;
+  border-radius: 30px;
+  background: #f4f2ff;
+  box-shadow: 0 2px 10px rgba(70, 56, 147, 0.2);
+  transition: bottom 0.5s;
+}
+.nf-ask svg {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.nf-ask span {
+  color: #8760f4;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22.4px;
+  letter-spacing: -0.1px;
+}
+/* 위로가기: 50x50 round outline button */
+.nf-top {
+  box-sizing: border-box;
+  display: block;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 0;
+}
+.nf-top svg {
+  display: block;
+}
+/* band QR slot: white 50x50 r5 box */
+.nf-band__qr {
+  box-sizing: border-box;
+  width: 50px;
+  height: 50px;
+  border-radius: 5px;
+  background: #fff;
+  overflow: hidden;
+}
+.nf-band__x {
+  display: none !important;
+}
+@media (min-width: 768px) {
+  .nf-band {
+    transition: transform 0.5s;
+  }
+  .nf-ask,
+  .nf-ask.is-up {
+    right: 60px;
+    bottom: 32px;
+  }
+  .nf-ask.is-up.is-scrolled {
+    bottom: 102px;
+  }
+  .nf-top,
+  .nf-top.is-up {
+    right: 60px;
+    bottom: 172px;
+  }
+}
+@media (max-width: 767px) {
+  /* mobile (measured 390, scroll 0 -> 600 -> 0): band wrapper 120 at bottom -100 (20 peeks) until the first
+     scroll, then bottom 0 and stays; ask 135x56 right 19 bottom 20 -> 120; back-to-top 50x50 right 20 bottom 192 */
+  .nf-band {
+    transition: bottom 0.5s;
+  }
+  .nf-band.is-on:not(.is-scrolled) {
+    bottom: -100px;
+  }
+  .nf-band.is-on.is-scrolled {
+    bottom: 0;
+  }
+  .nf-ask,
+  .nf-ask.is-up {
+    right: 19px;
+    bottom: 20px;
+    transition: bottom 0.5s;
+  }
+  .nf-ask.is-up.is-scrolled {
+    bottom: 120px;
+  }
+  .nf-top,
+  .nf-top.is-up {
+    right: 20px;
+    bottom: 192px;
+  }
+}
+/* ---------- Component layer (component-diff.js, reference computed styles, 2026-12-11) ---------- */
+/* base text: Pretendard first, normal line height, -0.1px tracking, left aligned (reference body) */
+body {
+  font-family: Pretendard, 'Pretendard Variable', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  line-height: normal;
+  letter-spacing: -0.1px;
+  text-align: left;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+.nf-top {
+  color: rgb(0, 0, 238);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.1px;
+  text-align: left;
+}
+.nf-top:active,
+.d-tilegrid a:active,
+.nf-foot__logo:active {
+  color: rgb(255, 0, 0);
+}
+.nf-foot__logo,
+.nf-foot__nav a {
+  text-align: center;
+}
+.d-tilegrid a:focus-visible {
+  background: #fff;
+}
+.d-pair > * {
+  box-sizing: border-box;
+  padding: 30px 40px;
+  border: 0.8px solid #e6e9ed;
+  box-shadow: 0 2px 10px rgba(70, 56, 147, 0.1);
+  line-height: normal;
+}
+.d-tabs {
+  border-bottom: 0;
+}
+.d-tabs a {
+  display: block;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-bottom: 0.8px solid #e6e9ed;
+  line-height: 33px;
+  text-align: center;
+}
+.d-tabs a[aria-current='page'] {
+  border-bottom: 1.6px solid #6c2ff2;
+}
+.d-hero h1 {
+  letter-spacing: -0.1px;
+}
+@media (min-width: 768px) {
+  /* search box: block, padding 0 48 0 20, line 38 (reference); children keep their x */
+  .nf-search__box {
+    box-sizing: border-box;
+    padding: 0 48px 0 20px;
+    line-height: 38px;
+  }
+  .nf-search__target {
+    flex: 0 0 68px;
+    justify-content: flex-start;
+  }
+  .nf-search__box input {
+    line-height: 38px;
+  }
+  .nf-quick > a {
+    display: block;
+    line-height: 42px;
+  }
+  .nf-quick > a.nf-quick__plain,
+  .nf-quick > a.nf-quick__point {
+    text-align: center;
+  }
+  .nf-quick > a.nf-login {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    width: 115.675px;
+    padding: 0 20px 0 49px;
+    line-height: 42px;
+    text-align: center;
+  }
+  .nf-quick > a.nf-login svg {
+    position: absolute;
+    top: 9px;
+    left: 20px;
+  }
+  /* hero: no side padding; 960 content centred, art 120 then text after 60 */
+  .d-hero {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+  }
+  .d-hero > svg,
+  .d-hero > .d-hero__art {
+    flex: 0 0 120px;
+    margin-left: calc(50% - 480px);
+  }
+  .d-hero__text {
+    margin-left: 60px;
+  }
+}@media (min-width: 768px) {
+/* band CTA: plain 20/500 white text + our 10x16 chevron drawn as SVG (padding-right 18) */
+.nf-band__cta {
+  padding-right: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right center / 10px 16px;
+  letter-spacing: normal;
+}
+}
+/* reference uses <button> for these, which does not inherit letter-spacing */
+.nf-quick > a.nf-quick__plain,
+.nf-quick > a.nf-quick__point,
+.nf-quick > a.nf-login {
+  letter-spacing: normal;
+}.nf-search__box input {
+  letter-spacing: -0.1px;
+  text-align: left;
+}
+.d-tabs a[aria-current='page'] {
+  border-color: currentColor;
+  border-bottom-color: #6c2ff2;
+}
+.d-hero > svg {
+  text-align: center;
+}
+.d-pair > .d-source,
+.d-pair > .d-pair__cta {
+  padding: 30px 40px;
+}
+@media (min-width: 768px) {
+  /* band: centred text; hidden below the viewport until the first scroll, then bottom 0 (transition bottom .5s) */
+  .nf-band {
+    text-align: center;
+    transform: none;
+    transition: bottom 0.5s;
+  }
+  .nf-band.is-on:not(.is-scrolled) {
+    bottom: -100px;
+    transform: none;
+  }
+  .nf-band.is-on.is-scrolled {
+    bottom: 0;
+  }
+}@media (min-width: 768px) {
+  .nf-band__cta {
+    text-align: left;
+  }
+}
+/* home components (component-diff home 1440) */
+.h-hero__in {
+  box-sizing: border-box;
+  padding-left: 20px;
+}
+.h-hero__title,
+.h-hero__accent,
+.h-feat__title,
+.h-trust__title {
+  letter-spacing: -0.1px;
+}
+.h-feat__art {
+  text-align: right;
+}
+.h-feat__dots button {
+  color: #787e8b;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+}
+.h-trust__orgs a {
+  padding: 0;
+  box-shadow: 2px 2px 8px rgba(70, 56, 147, 0.1);
+}
+.h-trust__orgs a > * {
+  max-width: 142px;
+}
+@media (min-width: 768px) {
+  .h-feat__dots button {
+    border-radius: 100%;
+  }
+  .h-feat__dots button[aria-pressed='true'] {
+    border-radius: 5px;
+  }
+}@media (max-width: 767px) {
+  /* hero dots 8x8 centred at y 291, active same size #535968 */
+  .h-hero__dots {
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .h-hero__dots button,
+  .h-hero__dots button[aria-pressed='true'] {
+    width: 8px;
+    height: 8px;
+    border-radius: 100%;
+    background: #e6e9ed;
+  }
+  .h-hero__dots button[aria-pressed='true'] {
+    border-radius: 5px;
+    background: #535968;
+  }
+  /* feature dots 10x10 8 apart at y 1524 */
+  .h-feat__dots {
+    margin-top: 9px;
+  }
+  .h-feat__dots button,
+  .h-feat__dots button[aria-pressed='true'] {
+    width: 10px;
+    height: 10px;
+    border-radius: 100%;
+    background: #eae7fd;
+  }
+  .h-feat__dots button[aria-pressed='true'] {
+    border-radius: 5px;
+    background: #6c2ff2;
+  }
+  /* public-data strip: one 375x180 drawing at 8,516 (two rows of the same cards) */
+  .h-stats,
+  .h-strip__d {
+    display: none;
+  }
+  .h-strip {
+    display: block;
+    height: 180px;
+    margin: 32px 0 0 8px;
+  }
+  .h-strip__m {
+    display: block;
+  }
+}
+@media (min-width: 768px) {
+  .h-strip__m {
+    display: none;
+  }
+}@media (min-width: 768px) {
+  .h-strip .h-strip__m {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .h-strip .h-strip__d {
+    display: none;
+  }
+  .h-strip .h-strip__m {
+    display: block;
+    overflow: visible;
+  }
+}
+@media (max-width: 767px) {
+  /* 20px fade above the white band (the part that peeks before the first scroll) */
+  .nf-band__fade {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 20px;
+    background: linear-gradient(rgba(255, 255, 255, 0) 0%, #fff 100%);
+  }
+}@media (min-width: 768px) {
+  .nf-band__fade {
+    display: none;
+  }
+}
+/* ---------- /nutrients 390 (reference measured 2026-12-11) ---------- */
+@media (max-width: 767px) {
+  /* no affiliate links on the page: the top notice takes no room on phones (reference hero sits right under the 104 header) */
+  .nf-root:not(:has([data-aff], a[rel~='sponsored'])) > .disclosure {
+    display: none;
+  }
+  /* ad slot 0,342 390x390 (iframe, no radius/background) -> flat outlined box, full bleed */
+  .d-center > .d-fill {
+    width: 390px;
+    height: 390px;
+    margin: 0 0 40px;
+    border-radius: 0;
+    background: transparent;
+  }
+  /* tiles 113.5 square, 10 apart (pitch 123.5), first row 772 */
+  .d-tilegrid {
+    grid-template-columns: repeat(3, 113.5px);
+    gap: 10px;
+  }
+  .d-tilegrid a {
+    width: 113.5px;
+    height: 113.5px;
+  }
+  /* closing: 350x452 card (padding 30 20, r20) holding a 390x390 full-bleed panel, then 60 -> 350x142 card + 350x52 button, footer 120 below */
+  .d-pair {
+    gap: 60px;
+    margin-top: 18.5px;
+    margin-bottom: 192px;
+  }
+  .d-pair > .d-source {
+    box-sizing: border-box;
+    height: 452px;
+    overflow: visible;
+    padding: 30px 20px;
+    border-radius: 20px;
+  }
+  .d-pair .d-source__in {
+    box-sizing: border-box;
+    width: 390px;
+    height: 390px;
+    margin: 0 -40.8px;
+    padding: 24px 40px;
+    overflow: auto;
+    border: 1px solid #e6e9ed;
+    background: transparent;
+  }
+  .d-pair > .d-pair__cta {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}/* ---------- component layer, phones (component-diff 390) ---------- */
+a.nf-logo--center:active {
+  color: rgb(255, 0, 0);
+}
+@media (max-width: 767px) {
+  .nf-search__box {
+    box-sizing: border-box;
+    padding: 0 48px 0 20px;
+    line-height: 38px;
+  }
+  .nf-search__target {
+    flex: 0 0 68px;
+    justify-content: flex-start;
+  }
+  .nf-search__box input {
+    line-height: 38px;
+  }
+  .nf-band {
+    text-align: center;
+  }
+  .nf-band__txt {
+    box-sizing: border-box;
+    padding-top: 5px;
+    line-height: 18px;
+  }
+  .nf-band__cta {
+    box-sizing: border-box;
+    padding: 17px 10px;
+    letter-spacing: normal;
+  }
+  /* hero: no padding, art +33/20, text +30 (reference positions children by margins) */
+  .d-hero {
+    padding: 0;
+  }
+  .d-hero > svg,
+  .d-hero > .d-hero__art {
+    margin: 33px 0 0 20px;
+  }
+  .d-hero__text {
+    margin-top: 30px;
+  }
+  .d-pair > .d-source {
+    text-align: center;
+  }
+  .d-pair .d-source__in {
+    text-align: left;
+  }
+  .d-pair > .d-pair__cta {
+    box-sizing: border-box;
+    padding: 40px 20px 0;
+    border: 0.8px solid #eae7fd;
+    letter-spacing: normal;
+    text-align: center;
+  }
+  .d-pair > .d-pair__cta b {
+    top: 40.2px;
+    left: 20.2px;
+    text-align: left;
+  }
+  .d-pair > .d-pair__cta em {
+    right: -0.8px;
+    left: -0.8px;
+    line-height: 52px;
+    letter-spacing: normal;
+    text-align: center;
+  }
+}@media (max-width: 767px) {
+  .d-center > .d-hero.d-hero {
+    padding: 0;
+  }
+}
+@media (max-width: 767px) {
+  .h-hero__in {
+    padding-right: 20px;
+  }
+  .h-strip {
+    width: 100%;
+    margin-left: 0;
+  }
+  .h-strip .h-strip__m {
+    margin-left: 8px;
+  }
+  .h-feat__desc {
+    display: block;
+    box-sizing: border-box;
+    width: 300px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .h-feat__art {
+    text-align: center;
+  }
+  .h-trust__text {
+    padding: 0 10px;
+  }
+}
