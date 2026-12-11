@@ -44,6 +44,8 @@ export function SiteChrome() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
+      // phones: header 104 -> 57 while scrolled (logo slides up, search moves next to the menu), like the reference
+      document.documentElement.classList.toggle('nf-scrolled', y > 0)
       setAtTop(y <= 0)
       if (y > 0) setShown(true)
     }
