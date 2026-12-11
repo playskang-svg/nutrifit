@@ -11235,5 +11235,300 @@
       "collectedAt": "2026-12-10"
     },
     "checkedAt": "2026-12-10"
+  },
+  {
+    "id": "zinc-1",
+    "kind": "supplement",
+    "name": "닥터머콜라 아연 플러스 셀레늄 캡슐, 90정, 1개",
+    "brand": "닥터머콜라",
+    "coupangProductId": 8290322162,
+    "link": "p-8290322162",
+    "image": "/products/8290322162.webp",
+    "nutrient": "zinc",
+    "form": "capsule",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "아연에 셀레늄을 더한 캡슐(90정)",
+    "ulChecked": false,
+    "price": {
+      "value": 21780,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "theanine-1",
+    "kind": "supplement",
+    "name": "나우푸드 L-테아닌 200mg 베지 캡슐, 120정, 1개",
+    "brand": "나우푸드",
+    "coupangProductId": 9412547049,
+    "link": "p-9412547049",
+    "image": "/products/9412547049.webp",
+    "form": "capsule",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "L-테아닌 200mg 캡슐(120정)",
+    "ulChecked": false,
+    "price": {
+      "value": 23700,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "theanine-2",
+    "kind": "supplement",
+    "name": "뉴트리디데이 스트레스 케어 테아닌 30정, 24g, 1개",
+    "brand": "뉴트리디데이",
+    "coupangProductId": 8883200224,
+    "link": "p-8883200224",
+    "image": "/products/8883200224.webp",
+    "form": "tablet",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "테아닌 정제(30정)",
+    "ulChecked": false,
+    "price": {
+      "value": 6900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "curcumin-1",
+    "kind": "supplement",
+    "name": "닥터스베스트 커큐민 피토좀 1000mg 베지 캡, 60정, 1개",
+    "brand": "닥터스베스트",
+    "coupangProductId": 228823,
+    "link": "p-228823",
+    "image": "/products/228823.webp",
+    "form": "capsule",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "커큐민 피토좀 캡슐(60정)",
+    "ulChecked": false,
+    "price": {
+      "value": 29260,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "curcumin-2",
+    "kind": "supplement",
+    "name": "종근당 프로젝트 365 수용성 리포좀 커큐민 500mg, 1개, 30정",
+    "brand": "종근당",
+    "coupangProductId": 9654671594,
+    "link": "p-9654671594",
+    "image": "/products/9654671594.webp",
+    "form": "tablet",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "수용성 리포좀 커큐민(30정)",
+    "ulChecked": false,
+    "price": {
+      "value": 11900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "chia-seed-1",
+    "kind": "food",
+    "name": "건강곡간 치아씨드 통, 500g, 1개",
+    "brand": "건강곡간",
+    "coupangProductId": 7892238211,
+    "link": "p-7892238211",
+    "image": "/products/7892238211.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "통 치아씨드 500g",
+    "ulChecked": false,
+    "price": {
+      "value": 5980,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "flaxseed-1",
+    "kind": "food",
+    "name": "대구농산 냉장고쏙 볶은 아마씨, 700g, 1개",
+    "brand": "대구농산",
+    "coupangProductId": 6386798195,
+    "link": "p-6386798195",
+    "image": "/products/6386798195.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "볶은 아마씨 700g",
+    "ulChecked": false,
+    "price": {
+      "value": 5980,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "black-garlic-1",
+    "kind": "food",
+    "name": "잇츠에너지 흑마늘 개별포장, 500g, 1개",
+    "brand": "잇츠에너지",
+    "coupangProductId": 4360204787,
+    "link": "p-4360204787",
+    "image": "/products/4360204787.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "개별포장 흑마늘 500g",
+    "ulChecked": false,
+    "price": {
+      "value": 18930,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "oats-1",
+    "kind": "food",
+    "name": "두보식품 국산 강진 귀리쌀, 2kg, 1개",
+    "brand": "두보식품",
+    "coupangProductId": 8640110179,
+    "link": "p-8640110179",
+    "image": "/products/8640110179.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "국산 귀리쌀 2kg",
+    "ulChecked": false,
+    "price": {
+      "value": 10900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "cinnamon-1",
+    "kind": "food",
+    "name": "한방선생 계피가루 특품, 250g, 1개",
+    "brand": "한방선생",
+    "coupangProductId": 8017714949,
+    "link": "p-8017714949",
+    "image": "/products/8017714949.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "계피가루 250g",
+    "ulChecked": false,
+    "price": {
+      "value": 5990,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "ginger-tea-1",
+    "kind": "food",
+    "name": "[물 한방울 섞지않은] 100% 국산 선비비책 진짜 생강청, 1개, 1개입, 600g",
+    "brand": "선비비책",
+    "coupangProductId": 9392103490,
+    "link": "p-9392103490",
+    "image": "/products/9392103490.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "국산 생강청 600g",
+    "ulChecked": false,
+    "price": {
+      "value": 14500,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "bitter-melon-1",
+    "kind": "food",
+    "name": "건강중심 건여주, 1개, 500g",
+    "brand": "건강중심",
+    "coupangProductId": 8289131731,
+    "link": "p-8289131731",
+    "image": "/products/8289131731.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "말린 여주 500g",
+    "ulChecked": false,
+    "price": {
+      "value": 8900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "prune-1",
+    "kind": "food",
+    "name": "테일러 푸룬 딥워터, 180ml, 4개",
+    "brand": "테일러",
+    "coupangProductId": 7418309849,
+    "link": "p-7418309849",
+    "image": "/products/7418309849.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "푸룬 음료 180ml 4개",
+    "ulChecked": false,
+    "price": {
+      "value": 12850,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "cabbage-juice-1",
+    "kind": "food",
+    "name": "[연두팜] 100% 착즙 양배추사과즙 100ml 30개입, 돌려따는) 100% 착즙 양배추사과즙 30개입, 1개, 3L, 1박스",
+    "brand": "연두팜",
+    "coupangProductId": 8668468518,
+    "link": "p-8668468518",
+    "image": "/products/8668468518.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "양배추사과즙 100ml 30개입",
+    "ulChecked": false,
+    "price": {
+      "value": 19900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
   }
 ]
