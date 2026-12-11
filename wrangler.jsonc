@@ -17,6 +17,14 @@
       "database_id": "a895a61b-8d7a-4827-9940-ba958fd7caaa",
       "database_name": "nutrifit",
       "remote": true
+    },
+    {
+      // Public datasets and member data. database_id is a placeholder until `wrangler d1 create nutrifit-data`
+      // runs (see docs/DATA-DEPLOY.md); local dev keys its SQLite file off this value.
+      "binding": "DATA",
+      "database_id": "00000000-0000-4000-8000-00000000da7a",
+      "database_name": "nutrifit-data",
+      "migrations_dir": "migrations-data"
     }
   ],
   "r2_buckets": [{ "binding": "R2", "bucket_name": "nutrifit-media", "remote": true }],
@@ -24,3 +32,4 @@
   "vars": { "SITE_HOST": "nutrifit.kr" },
   "triggers": { "crons": ["0 0,4,11 * * *"] }
 }
+

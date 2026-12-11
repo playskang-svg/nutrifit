@@ -1,0 +1,183 @@
+import Link from 'next/link'
+
+import { AffiliateCards, SourceNote } from '@/components/data/Blocks'
+import { IntakeScale, RankBars } from '@/components/data/Charts'
+import { foodTop } from '@/lib/data/foods'
+import { fmt } from '@/lib/data/format'
+import { ingredientsForNutrient, productPath, rankingList } from '@/lib/data/products'
+import { dictBySlug, kdriAdultTable, kdriFor, kdriLifeRows, nutrientRef } from '@/lib/data/refs'
+import { SOURCES } from '@/lib/data/sources'
+
+const n = (v: number | number[] | null | undefined) => (v == null ? null : Array.isArray(v) ? Math.max(...v) : v)
+
+// Public-data block appended to every /nutrients/[slug] page: KDRI 2025 표, EFSA·NIH, 많은 음식 TOP(몇 개 먹어야?),
+// 식약처 기능성 원료, 상호작용, 객관 지표 상위 제품, 쿠팡 카드(이 성분이 실제 든 상품만).
+export async function NutrientData({ slug }: { slug: string }) {
+  const dict = dictBySlug(slug)
+  const ref = dict?.key ? nutrientRef(dict.key) : null
+  const key = dict?.key ?? null
+  const [foods, ingredients, ranks] = await Promise.all([key ? foodTop(key, 12) : [], ingredientsForNutrient(slug), rankingList(`nutrient:${slug}`, 5)])
+  const adult = key ? kdriAdultTable(key) : []
+  const life = key ? kdriLifeRows(key) : []
+  const unit = ref?.unit ?? ''
+  const female = key ? kdriFor(key, 'F', 35) : null
+  const male = key ? kdriFor(key, 'M', 35) : null
+  const target = female?.RNI ?? female?.AI ?? null
+  const efsa = ref?.efsaUl?.find((e) => e.ul != null)
+  if (!dict && !ingredients.length) return null
+  return (
+    <div className="d-nutdata">
+      {adult.length ? (
+        <section className="d-card" id="kdri">
+          <h2>
+            <em>{dict?.name}</em> 하루 섭취기준 (2025 KDRI)
+          </h2>
+          {target ? (
+            <>
+              <p className="d-sec__lead">30대 여성 기준. 초록 구간이 평균필요량~상한 사이 적정 범위예요.</p>
+              <IntakeScale ear={female?.EAR} target={target} targetLabel={female?.RNI ? '권장' : '충분'} ul={female?.UL} unit={unit} />
+            </>
+          ) : null}
+          <div className="d-tablewrap">
+            <table className="d-table">
+              <thead>
+                <tr>
+                  <th>성별</th>
+                  <th>나이</th>
+                  <th className="num">평균필요량</th>
+                  <th className="num">권장섭취량</th>
+                  <th className="num">충분섭취량</th>
+                  <th className="num">상한섭취량</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adult.map((r) => (
+                  <tr key={`${r.sex}-${r.age}`}>
+                    <td>{r.sex}</td>
+                    <td>{r.age}</td>
+                    <td className="num">{r.EAR == null ? '-' : `${fmt(r.EAR)}${unit}`}</td>
+                    <td className="num">{r.RNI == null ? '-' : `${fmt(r.RNI)}${unit}`}</td>
+                    <td className="num">{r.AI == null ? '-' : `${fmt(r.AI)}${unit}`}</td>
+                    <td className="num">{r.UL == null ? '-' : `${fmt(r.UL)}${unit}`}</td>
+                  </tr>
+                ))}
+                {life.map((r) => (
+                  <tr key={`life-${r.life}`}>
+                    <td>여자</td>
+                    <td>{r.life}</td>
+                    <td className="num">-</td>
+                    <td className="num">{n(r.RNI) == null ? '-' : `${r.inc.includes('RNI') ? '+' : ''}${fmt(n(r.RNI))}${unit}`}</td>
+                    <td className="num">{n(r.AI) == null ? '-' : `${r.inc.includes('AI') ? '+' : ''}${fmt(n(r.AI))}${unit}`}</td>
+                    <td className="num">{n(r.UL) == null ? '-' : `${fmt(n(r.UL))}${unit}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="d-badges" style={{ marginTop: 16 }}>
+            {male?.RNI ?? male?.AI ? <li>30대 남성 {male?.RNI ? '권장' : '충분'} {fmt(male?.RNI ?? male?.AI)}{unit}</li> : null}
+            {efsa ? <li>EFSA 상한 {fmt(efsa.ul)}{efsa.unit ?? ''}</li> : null}
+            {ref?.dv ? <li>식약처 1일 기준치 {fmt(ref.dv.value)}{ref.dv.unit}</li> : null}
+            {ref?.nihUrl ? (
+              <li>
+                <a href={ref.nihUrl} rel="noopener" target="_blank">
+                  NIH 팩트시트 원문
+                </a>
+              </li>
+            ) : null}
+          </ul>
+          <SourceNote kind="nutrient" sources={[SOURCES.kdri, SOURCES.efsa, SOURCES.nih, SOURCES.dv]} />
+        </section>
+      ) : null}
+
+      {foods.length ? (
+        <section className="d-card" id="foods">
+          <h2>
+            <em>{dict?.name}</em>이(가) 많은 음식 TOP {foods.length}
+          </h2>
+          <p className="d-sec__lead">100g당 함량 순위예요. 오른쪽은 1회 제공량으로 하루 권장량(30대 여성)을 채우려면 몇 번 먹어야 하는지예요.</p>
+          <RankBars
+            items={foods.map((f) => ({
+              label: f.name,
+              value: f.per100,
+              href: `/foods/${encodeURIComponent(f.code)}/${encodeURIComponent(f.name.trim().replace(/[\s/]+/g, '-').replace(/[?#%]/g, ''))}`,
+              sub: target && f.per_serving ? `1회(${fmt(f.serving_amt, 0)}${f.serving_unit ?? 'g'}) ${fmt(f.per_serving)}${unit} · 권장량까지 ${fmt(Math.max(target / f.per_serving, 0.1), 1)}회` : undefined,
+            }))}
+            unit={unit}
+          />
+          <SourceNote kind="food" sources={[SOURCES.foodDish, SOURCES.foodRaw, SOURCES.kdri]} />
+        </section>
+      ) : null}
+
+      {ingredients.length ? (
+        <section className="d-card" id="hf">
+          <h2>식약처가 인정한 기능성 원료</h2>
+          <ul className="d-list">
+            {ingredients.map((i) => (
+              <li key={i.id}>
+                <div>
+                  <b>{i.name}</b>
+                  <span className="d-list__side">{i.kind ?? ''}</span>
+                  <small>
+                    {i.functionality}
+                    {i.daily_intake ? ` · 1일 섭취량 ${i.daily_intake}` : ''}
+                    {i.caution ? ` · 주의: ${i.caution}` : ''}
+                  </small>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <SourceNote kind="supplement" sources={[SOURCES.hfIngredients]} />
+        </section>
+      ) : null}
+
+      {ref?.interactions?.length || ref?.cautions?.length ? (
+        <section className="d-card" id="interactions">
+          <h2>같이 먹을 때 주의할 약·성분</h2>
+          <ul className="d-claims is-caution">
+            {ref.interactions.map((it) => (
+              <li key={`${it.drug}-${it.source}`}>
+                <b>{it.drug}</b> · {it.gistKo}{' '}
+                <a href={it.url} rel="noopener" target="_blank">
+                  ({it.source})
+                </a>
+              </li>
+            ))}
+            {ref.cautions.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          <SourceNote kind="nutrient" sources={[SOURCES.nih, SOURCES.pharm]} />
+        </section>
+      ) : null}
+
+      {ranks.length ? (
+        <section className="d-card" id="ranking">
+          <h2>
+            객관 지표 상위 제품{' '}
+            <Link href={`/ranking/nutrient/${slug}`} style={{ fontSize: 15, fontWeight: 500 }}>
+              전체 순위 ›
+            </Link>
+          </h2>
+          <ol className="d-list">
+            {ranks.map((r) => (
+              <li key={r.id}>
+                <Link href={productPath(r)}>
+                  <b>
+                    {r.rank}. {r.name}
+                  </b>
+                  <span className="d-list__side">{r.company}</span>
+                  <small>{r.reason}</small>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      <section className="d-card">
+        <AffiliateCards keys={[slug]} pageType="nutrient" title={`${dict?.name ?? ''} 성분이 들어간 쿠팡 제품`} />
+      </section>
+    </div>
+  )
+}

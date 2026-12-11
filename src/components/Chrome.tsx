@@ -1,0 +1,78 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+// Our mascot (뉴트리핏 '핏이'): a capsule with a face. Drawn here, no external assets.
+export function Mascot({ size = 36 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" height={size} viewBox="0 0 40 40" width={size}>
+      <circle cx="20" cy="20" fill="#fff" r="19" stroke="#EAE7FD" strokeWidth="2" />
+      <rect fill="#8760F4" height="26" rx="8" transform="rotate(-35 20 20)" width="16" x="12" y="7" />
+      <path d="M12 20h16" stroke="#FFEA8D" strokeWidth="3" transform="rotate(-35 20 20)" />
+      <circle cx="16.5" cy="22" fill="#101219" r="1.8" />
+      <circle cx="23.5" cy="18" fill="#101219" r="1.8" />
+      <path d="M17 27c2 1.3 4.6.6 6-1.2" fill="none" stroke="#101219" strokeLinecap="round" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
+// Bottom purple band (rises after scrolling) + floating '질문하기' + back-to-top.
+export function SiteChrome() {
+  const [shown, setShown] = useState(false)
+  const [closed, setClosed] = useState(false)
+  const pathname = usePathname() || '/'
+  // GA4 affiliate_click for every Coupang card/button (a[data-aff]); 90-day click events were too few to judge.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const a = (event.target as HTMLElement | null)?.closest?.('a[data-aff]') as HTMLAnchorElement | null
+      if (!a) return
+      const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag
+      gtag?.('event', 'affiliate_click', {
+        link_slug: a.dataset.aff,
+        page_type: a.dataset.affPage,
+        position: Number(a.dataset.affPos) || 0,
+        product_id: a.dataset.affProduct || undefined,
+        transport_type: 'beacon',
+      })
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
+  useEffect(() => {
+    const onScroll = () => setShown(window.scrollY > 240)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const hideBand = closed || pathname.startsWith('/analysis') || pathname.startsWith('/partnership') || pathname.startsWith('/login')
+  const band = !hideBand
+  return (
+    <>
+      <div aria-hidden={!band} className={`nf-band${band ? ' is-on' : ''}${shown ? ' is-scrolled' : ''}`}>
+        <div className="nf-band__in">
+          <div className="nf-band__txt">공식 섭취기준으로 내 영양제 점검</div>
+          <Link className="nf-band__cta" href="/analysis" tabIndex={band ? 0 : -1}>
+            내 영양제 <b>무료 조합 분석</b> <span aria-hidden="true">›</span>
+          </Link>
+          <Link aria-label="조합 분석 바로가기" className="nf-band__qr" href="/analysis" tabIndex={band ? 0 : -1}>
+            <Mascot size={40} />
+          </Link>
+          <button aria-label="띠 닫기" className="nf-band__x" onClick={() => setClosed(true)} tabIndex={band ? 0 : -1} type="button">
+            ✕
+          </button>
+        </div>
+      </div>
+      <Link className={`nf-ask${band ? ' is-up' : ''}${shown ? ' is-scrolled' : ''}`} href="/qna#ask">
+        <Mascot />
+        <span>질문하기</span>
+      </Link>
+      {shown ? (
+        <button aria-label="맨 위로" className={band ? 'nf-top is-up' : 'nf-top'} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} type="button">
+          ↑
+        </button>
+      ) : null}
+    </>
+  )
+}
