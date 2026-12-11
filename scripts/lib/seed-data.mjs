@@ -154,6 +154,7 @@ export function postDoc(post, ctx, ids) {
     description: post.description,
     category: need(ids.categories, post.category, '카테고리', where),
     area: post.area,
+    columnType: post.columnType, // TIP|QUESTION|GLP1|COMPARE (/columns 분류, 없으면 카테고리로)
     featured: post.featured ?? false,
     primaryKeyword: post.primaryKeyword,
     hubs: post.hubs,
