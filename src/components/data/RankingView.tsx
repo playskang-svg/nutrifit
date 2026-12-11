@@ -1,0 +1,75 @@
+import Link from 'next/link'
+
+import { SourceNote } from '@/components/data/Blocks'
+import { Hero, Tabs, Wide } from '@/components/data/Wide'
+import { JsonLd } from '@/components/JsonLd'
+import { productPath, type RankItem } from '@/lib/data/products'
+import { listLabel, listPath, RANK_CRITERIA, RANK_TABS } from '@/lib/data/ranking'
+import { SOURCES } from '@/lib/data/sources'
+import { crumbs, graph } from '@/lib/jsonld'
+import { SITE_URL } from '@/lib/payload'
+
+export function RankingView({ list, items, subLists, activeTab }: { list: string; items: RankItem[]; subLists: string[]; activeTab: string }) {
+  const label = listLabel(list)
+  const path = listPath(list)
+  return (
+    <Wide active="/ranking">
+      <JsonLd
+        data={graph(crumbs([{ name: '랭킹', path: '/ranking' }, ...(list === 'all' ? [] : [{ name: label, path }])]), {
+          '@type': 'ItemList',
+          name: `${label} 영양제 객관 지표 랭킹`,
+          url: `${SITE_URL}${path}`,
+          itemListElement: items.slice(0, 30).map((it) => ({ '@type': 'ListItem', position: it.rank, url: `${SITE_URL}${productPath(it)}`, name: it.name })),
+        })}
+      />
+      <Hero emoji="🏆" text="인기·판매 데이터가 아니라 식약처 신고 정보와 섭취기준으로만 매긴 순위예요. 기준은 아래에 모두 공개합니다." title={`${label} 영양제 랭킹`} tone="yellow" />
+      <Tabs active={activeTab} items={RANK_TABS.map((t) => ({ label: t.label, href: t.href }))} />
+      {subLists.length ? (
+        <ul className="d-chips" style={{ marginBottom: 24 }}>
+          {subLists.map((l) => (
+            <li key={l}>
+              <Link aria-current={l === list ? 'page' : undefined} href={listPath(l)}>
+                {listLabel(l)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <section className="d-card">
+        <h2>
+          <em>{label}</em> TOP {items.length}
+        </h2>
+        {items.length ? (
+          <ol className="d-list">
+            {items.map((it) => (
+              <li key={it.id}>
+                <Link href={productPath(it)}>
+                  <b>
+                    <span className="d-rank__no" style={{ display: 'inline-grid', marginRight: 10 }}>
+                      {it.rank}
+                    </span>
+                    {it.name}
+                  </b>
+                  <span className="d-list__side">{it.company}</span>
+                  <small>{it.reason}</small>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="d-empty">이 기준에 맞는 제품이 아직 없어요.</p>
+        )}
+      </section>
+      <section className="d-card">
+        <h2>순위를 이렇게 매겼어요</h2>
+        <ol className="d-claims">
+          {RANK_CRITERIA.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ol>
+        <p className="d-note">광고비·제휴 여부는 순위에 반영하지 않습니다. 이 순위는 &lsquo;표기 정보가 충실하고 기준에 맞는 제품&rsquo;을 찾는 출발점이며 효과의 크기를 뜻하지 않아요.</p>
+        <SourceNote kind="supplement" sources={[SOURCES.hfProducts, SOURCES.kdri, SOURCES.recall]} />
+      </section>
+    </Wide>
+  )
+}

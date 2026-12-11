@@ -68,6 +68,9 @@ const cloudflare = process.env.SKIP_REMOTE_BINDINGS
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 
+// Bindings for code outside Payload (the DATA database): one platform proxy per process in dev.
+export const cloudflareEnv = cloudflare.env as CloudflareContext['env'] & { DATA?: D1Database }
+
 export default buildConfig({
   admin: {
     user: Users.slug,

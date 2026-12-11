@@ -9,6 +9,7 @@ import { Illustration, subject } from '@/components/Illustration'
 import { IntakeBar } from '@/components/IntakeBar'
 import { JsonLd } from '@/components/JsonLd'
 import { MobileToc } from '@/components/MobileToc'
+import { NutrientData } from '@/components/data/NutrientData'
 import { PickCard } from '@/components/PickCard'
 import { PostList } from '@/components/PostList'
 import { RichText } from '@/components/RichText'
@@ -182,6 +183,7 @@ export default async function NutrientPage({ params }: Props) {
             </section>
           ) : null}
         </div>
+        <NutrientData slug={item.slug} />
         {posts.length ? (
           <section className="block">
             <h2>관련 글</h2>

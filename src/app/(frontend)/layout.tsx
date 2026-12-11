@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { Disclosure } from '@/components/Disclosure'
 import { ReadingProgress } from '@/components/ReadingProgress'
 import { Reveal } from '@/components/Reveal'
+import { SiteChrome } from '@/components/Chrome'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { FOOTER_LINKS, HEADER_LINKS } from '@/globals/Navigation'
@@ -15,6 +16,7 @@ import { siteGraph } from '@/lib/jsonld'
 import { getClient, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/payload'
 
 import './styles.css'
+import './design.css'
 
 const ADSENSE_CLIENT = 'ca-pub-4030620718116834'
 const GA_ID = 'G-NMFBKTV6LS'
@@ -85,6 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader items={nav.header?.length ? nav.header : HEADER_LINKS} siteName={SITE_NAME} />
         <main id="main">{children}</main>
         <SiteFooter items={nav.footer?.length ? nav.footer : FOOTER_LINKS} />
+        <SiteChrome />
         <Reveal />
         {live ? (
           <>

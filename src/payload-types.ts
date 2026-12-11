@@ -152,6 +152,10 @@ export interface Post {
   publishedAt: string;
   category: number | Category;
   /**
+   * /columns 분류. 비우면 카테고리로 자동 분류합니다.
+   */
+  columnType?: ('TIP' | 'QUESTION' | 'GLP1' | 'COMPARE') | null;
+  /**
    * 증상 카테고리 글에 넣습니다.
    */
   area?:
@@ -708,6 +712,7 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   publishedAt?: T;
   category?: T;
+  columnType?: T;
   area?: T;
   featured?: T;
   updatedAtDisplay?: T;

@@ -65,6 +65,18 @@ export const Posts: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'columnType',
+      label: '칼럼 유형',
+      type: 'select',
+      options: [
+        { label: '영양 팁', value: 'TIP' },
+        { label: '궁금증 해결', value: 'QUESTION' },
+        { label: 'GLP-1·체중관리', value: 'GLP1' },
+        { label: '성분·제품 비교', value: 'COMPARE' },
+      ],
+      admin: { position: 'sidebar', description: '/columns 분류. 비우면 카테고리로 자동 분류합니다.' },
+    },
+    {
       name: 'area',
       label: '증상 부위',
       type: 'select',
