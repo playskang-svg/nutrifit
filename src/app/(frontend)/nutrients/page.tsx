@@ -1,7 +1,11 @@
+import Link from 'next/link'
+
 import { SourceNote } from '@/components/data/Blocks'
 import { Hero, Tabs, Tiles, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
 import { NUTRIENT_GROUPS } from '@/collections/Nutrients'
+import { first } from '@/lib/data/db'
+import { fmt } from '@/lib/data/format'
 import { SOURCES } from '@/lib/data/sources'
 import { collectionPage, crumbs, graph } from '@/lib/jsonld'
 import { SITE_URL } from '@/lib/payload'
@@ -20,15 +24,18 @@ const TABS = [
   { value: 'all', label: '전체 성분' },
   { value: 'vitamin', label: '비타민' },
   { value: 'mineral', label: '미네랄' },
-  { value: 'etc', label: '그 외 영양성분' },
+  { value: 'etc', label: '그 외', tail: '영양성분' },
 ]
 
+// Benchmark layout: 1320 hero → 4 tabs → 960x280 slot (filled with our public-data summary) → 5-column tiles → two 470 cards.
 export default async function NutrientsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const requested = (await searchParams).tab
   const tab = TABS.find((t) => t.value === requested)?.value ?? 'all'
-  const nutrients = await findDocs('nutrients')
-  const shown = nutrients.filter((item) => (tab === 'all' ? true : tab === 'etc' ? item.group !== 'vitamin' && item.group !== 'mineral' : item.group === tab))
-  const groups = tab === 'all' ? NUTRIENT_GROUPS : NUTRIENT_GROUPS.filter((g) => shown.some((item) => item.group === g.value))
+  const [nutrients, hf] = await Promise.all([findDocs('nutrients'), first<{ n: number }>('SELECT count(*) AS n FROM hf_ingredients')])
+  const order = new Map(NUTRIENT_GROUPS.map((g, i) => [g.value, i]))
+  const shown = nutrients
+    .filter((item) => (tab === 'all' ? true : tab === 'etc' ? item.group !== 'vitamin' && item.group !== 'mineral' : item.group === tab))
+    .sort((a, b) => (order.get(a.group ?? '') ?? 99) - (order.get(b.group ?? '') ?? 99))
   return (
     <Wide active="/nutrients" banner={{ title: <>{nutrients.length}개 성분,<br /><em>내게 맞는 양</em>은?</>, text: '나이·성별을 넣으면 내 영양제 조합의 성분별 합계를 섭취기준과 비교해 드려요.', href: '/analysis', cta: '무료 조합 분석하기' }}>
       <JsonLd
@@ -37,19 +44,40 @@ export default async function NutrientsPage({ searchParams }: { searchParams: Pr
           crumbs([{ name: '영양소 사전', path: '/nutrients' }]),
         )}
       />
-      <Hero emoji="🧪" text="성분마다 2025 섭취기준·상한, 많이 든 음식, 식약처 기능성 원료와 제품 순위를 한 곳에 모았어요." title={`영양성분 ${nutrients.length}가지`} tone="yellow" />
-      <Tabs active={tab === 'all' ? '/nutrients' : `/nutrients?tab=${tab}`} items={TABS.map((t) => ({ label: t.label, href: t.value === 'all' ? '/nutrients' : `/nutrients?tab=${t.value}` }))} />
-      {groups.map((group) => {
-        const items = shown.filter((item) => item.group === group.value)
-        if (!items.length) return null
-        return (
-          <section key={group.value} style={{ marginBottom: 40 }}>
-            <h2 className="d-h2">{group.label}</h2>
-            <Tiles items={items.map((item) => ({ href: `/nutrients/${item.slug}`, label: item.name }))} />
-          </section>
-        )
-      })}
-      <SourceNote kind="nutrient" sources={[SOURCES.kdri, SOURCES.hfIngredients, SOURCES.efsa, SOURCES.nih]} />
+      <Hero emoji="🧪" text="성분별 섭취기준·상한과 많이 든 음식을 정리했어요" title={`영양성분 ${nutrients.length}가지`} tone="yellow" />
+      <Tabs
+        active={tab === 'all' ? '/nutrients' : `/nutrients?tab=${tab}`}
+        items={TABS.map((t) => ({ label: t.label, tail: t.tail, href: t.value === 'all' ? '/nutrients' : `/nutrients?tab=${t.value}` }))}
+      />
+      <section aria-label="성분 정보의 기준" className="d-fill">
+        <p className="d-fill__title">성분 정보는 이 기준으로 정리해요</p>
+        <ul className="d-fill__list">
+          <li>
+            <b>2025 한국인 영양소 섭취기준</b>
+            <span>한국영양학회 · 권장·충분·상한섭취량</span>
+          </li>
+          <li>
+            <b>기능성 원료 {fmt(hf?.n ?? 0, 0)}종</b>
+            <span>식품의약품안전처 · 고시·개별인정 원료</span>
+          </li>
+          <li>
+            <b>상한섭취량(UL)</b>
+            <span>EFSA · NIH ODS 팩트시트 대조</span>
+          </li>
+        </ul>
+        <Link className="d-fill__cta" href="/analysis">
+          내 영양제 조합, 섭취기준과 비교하기 ›
+        </Link>
+      </section>
+      <Tiles items={shown.map((item) => ({ href: `/nutrients/${item.slug}`, label: item.name }))} />
+      <div className="d-pair">
+        <SourceNote kind="nutrient" sources={[SOURCES.kdri, SOURCES.hfIngredients, SOURCES.efsa, SOURCES.nih]} />
+        <Link className="d-pair__cta" href="/ranking">
+          <b>공개 기준으로 <i>정렬한</i> 성분별 순위를 확인하세요</b>
+          <span>기능성 원료 함량·신고일 같은 공개 기준으로 정렬한 목록이에요. 인기·판매량 순위가 아니에요.</span>
+          <em>기준별 순위 보기 ›</em>
+        </Link>
+      </div>
     </Wide>
   )
 }

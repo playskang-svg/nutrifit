@@ -25,8 +25,8 @@ const out = rows
     query: `${r.company ? `${r.company} ` : ''}${r.name}`.replace(/\s+/g, ' ').trim(),
     url: `https://www.coupang.com/np/search?q=${encodeURIComponent(`${r.company ? `${r.company} ` : ''}${r.name}`.trim())}`,
     page: `/products/${r.id}`,
-    reason: `랭킹 최고 ${r.best}위, 위해 이력 없음`,
+    reason: `공개 기준 정렬(기능성 원료 수·함량) 목록 ${r.best}번째, 위해 이력 없음`,
   }))
 const target = 'C:/Window_DEV/data/nutrifit-sources/coupang-requests.json'
-fs.writeFileSync(target, JSON.stringify({ generated: new Date().toISOString(), lptag: 'AF8819972', note: '부모가 쿠팡 딥링크 API로 일괄 발급 후 결과를 mfds/out/deeplinks.json [{key,url,target}]로 두면 build-data가 deeplinks 테이블로 적재한다.', count: out.length, items: out }, null, 1))
+fs.writeFileSync(target, JSON.stringify({ generated: new Date().toISOString(), lptag: 'AF8819972', note: '부모가 쿠팡 딥링크 API로 일괄 발급 후 결과를 mfds/out/deeplinks.json [{key,url,target,match,title,img,price,productId}]로 두면 build-data가 coupang_links 테이블로 적재한다(match=product 카드, search 텍스트 버튼, 그 외 버튼 없음).', count: out.length, items: out }, null, 1))
 console.log(`requests ${out.length} → ${target}`)

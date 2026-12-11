@@ -47,23 +47,26 @@ export function SiteChrome() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const hideBand = closed || pathname.startsWith('/analysis') || pathname.startsWith('/partnership') || pathname.startsWith('/login')
-  const band = shown && !hideBand
+  const band = !hideBand
   return (
     <>
-      <div aria-hidden={!band} className={band ? 'nf-band is-on' : 'nf-band'}>
-        <p>
-          내 영양제, 과하거나 부족하지 않을까?
-          <Link href="/analysis" tabIndex={band ? 0 : -1}>
-            <b>무료 조합 분석</b> 받아보기 <span aria-hidden="true">›</span>
+      <div aria-hidden={!band} className={`nf-band${band ? ' is-on' : ''}${shown ? ' is-scrolled' : ''}`}>
+        <div className="nf-band__in">
+          <div className="nf-band__txt">공식 섭취기준으로 내 영양제 점검</div>
+          <Link className="nf-band__cta" href="/analysis" tabIndex={band ? 0 : -1}>
+            내 영양제 <b>무료 조합 분석</b> <span aria-hidden="true">›</span>
           </Link>
-        </p>
-        <button aria-label="띠 닫기" className="nf-band__x" onClick={() => setClosed(true)} tabIndex={band ? 0 : -1} type="button">
-          ✕
-        </button>
+          <Link aria-label="조합 분석 바로가기" className="nf-band__qr" href="/analysis" tabIndex={band ? 0 : -1}>
+            <Mascot size={40} />
+          </Link>
+          <button aria-label="띠 닫기" className="nf-band__x" onClick={() => setClosed(true)} tabIndex={band ? 0 : -1} type="button">
+            ✕
+          </button>
+        </div>
       </div>
-      <Link className={band ? 'nf-ask is-up' : 'nf-ask'} href="/qna#ask">
+      <Link className={`nf-ask${band ? ' is-up' : ''}${shown ? ' is-scrolled' : ''}`} href="/qna#ask">
         <Mascot />
-        질문하기
+        <span>질문하기</span>
       </Link>
       {shown ? (
         <button aria-label="맨 위로" className={band ? 'nf-top is-up' : 'nf-top'} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} type="button">

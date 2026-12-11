@@ -2,10 +2,11 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 
 import { MacroDonut, MinuteBars, PctBars, StatTiles } from '@/components/data/Charts'
-import { AffiliateCards, SourceNote } from '@/components/data/Blocks'
+import { CoupangLinkBlock, SourceNote } from '@/components/data/Blocks'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { baseUnit, foodPath, foodSlug, foodTitle, getFood, scale, similarFoods } from '@/lib/data/foods'
+import { deeplinkFor } from '@/lib/data/products'
 import { fmt } from '@/lib/data/format'
 import { estimateGlycemic } from '@/lib/data/glycemic'
 import { extraPhrase } from '@/lib/data/keywords'
@@ -50,7 +51,7 @@ export default async function FoodDetailPage({ params, searchParams }: Props) {
   const kcal = v(food.kcal)
   const glyc = estimateGlycemic(food.name, v(food.carb), v(food.fiber ?? food.n.fiber_g), v(food.sugar))
   const burn = kcal ? burnEquivalents(kcal) : []
-  const similar = await similarFoods(food, 6)
+  const [similar, coupang] = await Promise.all([similarFoods(food, 6), deeplinkFor(`food:${food.code}`)])
   const fields = FOOD_FIELDS.map((field) => {
     const raw = food.n[field.key] ?? (food as unknown as Record<string, number | null>)[field.key] ?? null
     const value = v(raw)
@@ -250,7 +251,8 @@ export default async function FoodDetailPage({ params, searchParams }: Props) {
       </section>
 
       <section className="d-card">
-        <AffiliateCards keys={food.protein && (v(food.protein) ?? 0) >= 15 ? ['protein'] : ['multivitamin', 'fiber']} pageType="food" title="함께 보면 좋은 영양 보충 제품" />
+        {/* Coupang only for this food itself (or the same raw food); nutrient-key matches to other products are not shown. */}
+      <CoupangLinkBlock link={coupang} pageType="food" slug={`food:${food.code}`} />
       </section>
     </div>
   )

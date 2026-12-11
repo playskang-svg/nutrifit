@@ -17,12 +17,12 @@ export function RankingView({ list, items, subLists, activeTab }: { list: string
       <JsonLd
         data={graph(crumbs([{ name: '랭킹', path: '/ranking' }, ...(list === 'all' ? [] : [{ name: label, path }])]), {
           '@type': 'ItemList',
-          name: `${label} 영양제 객관 지표 랭킹`,
+          name: `${label} 영양제 공개 기준 정렬`,
           url: `${SITE_URL}${path}`,
           itemListElement: items.slice(0, 30).map((it) => ({ '@type': 'ListItem', position: it.rank, url: `${SITE_URL}${productPath(it)}`, name: it.name })),
         })}
       />
-      <Hero emoji="🏆" text="인기·판매 데이터가 아니라 식약처 신고 정보와 섭취기준으로만 매긴 순위예요. 기준은 아래에 모두 공개합니다." title={`${label} 영양제 랭킹`} tone="yellow" />
+      <Hero emoji="📋" text="기능성 원료 수·1일 함량 표기·섭취기준 충족률로 정렬" title={`${label} 영양제 기준별 정렬`} tone="yellow" />
       <Tabs active={activeTab} items={RANK_TABS.map((t) => ({ label: t.label, href: t.href }))} />
       {subLists.length ? (
         <ul className="d-chips" style={{ marginBottom: 24 }}>
@@ -37,8 +37,9 @@ export function RankingView({ list, items, subLists, activeTab }: { list: string
       ) : null}
       <section className="d-card">
         <h2>
-          <em>{label}</em> TOP {items.length}
+          <em>{label}</em> 공개 기준 정렬 {items.length}개
         </h2>
+        <p className="d-note">정렬 기준: 식약처 인정 기능성 원료 수, 1일 함량 표기 성분 수, 성인 섭취기준 충족률(최대 100%). 위해·회수 이력이나 상한 초과 성분이 있으면 제외하고, 같은 점수면 최근 신고 제품이 먼저예요. 인기·판매량·후기 순위가 아니에요.</p>
         {items.length ? (
           <ol className="d-list">
             {items.map((it) => (
@@ -61,7 +62,7 @@ export function RankingView({ list, items, subLists, activeTab }: { list: string
         )}
       </section>
       <section className="d-card">
-        <h2>순위를 이렇게 매겼어요</h2>
+        <h2>정렬 기준</h2>
         <ol className="d-claims">
           {RANK_CRITERIA.map((c) => (
             <li key={c}>{c}</li>

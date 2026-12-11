@@ -91,12 +91,13 @@ export function Tiles({ items }: { items: { label: string; href: string; sub?: s
   )
 }
 
-export function Tabs({ items, active }: { items: { label: string; href: string }[]; active: string }) {
+export function Tabs({ items, active }: { items: { label: string; href: string; tail?: string }[]; active: string }) {
   return (
     <nav aria-label="분류" className="d-tabs">
       {items.map((item) => (
         <Link aria-current={item.href === active ? 'page' : undefined} href={item.href} key={item.href}>
           {item.label}
+          {item.tail ? <span> {item.tail}</span> : null}
         </Link>
       ))}
     </nav>
@@ -106,8 +107,17 @@ export function Tabs({ items, active }: { items: { label: string; href: string }
 export function Hero({ title, text, emoji, tone = 'yellow' }: { title: string; text?: string; emoji?: string; tone?: 'yellow' | 'violet' | 'gray' }) {
   return (
     <div className={`d-hero is-${tone}`}>
-      {emoji ? <span aria-hidden="true" className="d-hero__emoji">{emoji}</span> : null}
-      <div>
+      {emoji ? (
+        <svg aria-hidden="true" className="d-hero__art" height="120" viewBox="0 0 120 120" width="120">
+          <circle cx="60" cy="64" fill="#fff" opacity=".55" r="52" />
+          <circle cx="94" cy="22" fill="#8760F4" r="7" />
+          <circle cx="22" cy="96" fill="#FFB547" r="5" />
+          <text dominantBaseline="central" fontSize="62" textAnchor="middle" x="60" y="66">
+            {emoji}
+          </text>
+        </svg>
+      ) : null}
+      <div className="d-hero__text">
         <h1>{title}</h1>
         {text ? <p>{text}</p> : null}
       </div>

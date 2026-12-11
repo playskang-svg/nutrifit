@@ -127,9 +127,21 @@ export function splitCautions(text: string | null | undefined) {
 }
 
 // Issued Coupang Partners deep link (search by exact product name). Null until the parent issues it.
-export async function deeplinkFor(key: string) {
-  return (await first<{ url: string }>('SELECT url FROM deeplinks WHERE key = ?', key))?.url ?? null
+export type CoupangLink = { url: string; match: 'product' | 'search'; title: string | null; img: string | null; price: number | null; issuedAt: string | null }
+// Only rows from coupang_links count: product → card, search → text button, missing → nothing.
+export async function deeplinkFor(key: string): Promise<CoupangLink | null> {
+  try {
+    const row = await first<{ url: string; match: string; title: string | null; img: string | null; price: number | null; issued_at: string | null }>(
+      'SELECT url, match, title, img, price, issued_at FROM coupang_links WHERE key = ?',
+      key,
+    )
+    if (!row || (row.match !== 'product' && row.match !== 'search')) return null
+    return { url: row.url, match: row.match, title: row.title, img: row.img, price: row.price, issuedAt: row.issued_at }
+  } catch {
+    return null
+  }
 }
+
 
 // The ranking lists this product appears in (상단 랭킹 배지), best rank first.
 export async function productRanks(id: string, limit = 4) {

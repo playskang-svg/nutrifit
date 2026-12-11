@@ -97,6 +97,34 @@ export function AffiliateCards({ keys, title = '쿠팡에서 많이 찾는 제�
 }
 
 // Search-to-Coupang button for pages without a curated card (deep link when issued, else hidden).
+// One Coupang link by match type: product → image card (whole card is the link), search → text button, none → nothing.
+// Price only with its collection date; otherwise '가격 확인하기'. Images are our local copies only.
+export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { url: string; match: 'product' | 'search'; title: string | null; img: string | null; price: number | null; issuedAt: string | null } | null; slug: string; pageType: string; productId?: string }) {
+  if (!link) return null
+  const common = { 'data-aff': slug, 'data-aff-page': pageType, 'data-aff-pos': 1, 'data-aff-product': productId ?? '', href: link.url, rel: 'sponsored nofollow noopener', target: '_blank' }
+  if (link.match === 'search') {
+    return (
+      <div className="d-coupang">
+        <p className="d-coupang__note">{DISCLOSURE}</p>
+        <a className="d-coupang__btn" {...common}>
+          쿠팡에서 검색 결과 보기
+        </a>
+      </div>
+    )
+  }
+  return (
+    <div className="d-coupang">
+      <p className="d-coupang__note">{DISCLOSURE}</p>
+      <a className="d-coupang__card" {...common}>
+        {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
+        <span className="d-coupang__title">{link.title ?? '쿠팡 판매 상품'}</span>
+        <span className="d-coupang__price">{link.price && link.issuedAt ? `${link.price.toLocaleString('ko-KR')}원 (${link.issuedAt} 수집 기준)` : '가격 확인하기'}</span>
+        <span className="d-coupang__go">쿠팡에서 보기 ›</span>
+      </a>
+    </div>
+  )
+}
+
 export function CoupangSearchButton({ url, label, slug, pageType = 'product', productId }: { url: string | null; label: string; slug?: string; pageType?: string; productId?: string }) {
   if (!url) return null
   return (

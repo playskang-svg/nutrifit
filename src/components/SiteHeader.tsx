@@ -23,6 +23,20 @@ const LENS = (
   </svg>
 )
 
+// Word mark (84x22 in the header, 107x28 in the footer). Our own drawing.
+export function Wordmark({ width = 84, height = 22, color = '#101219' }: { width?: number; height?: number; color?: string }) {
+  return (
+    <svg aria-hidden="true" height={height} viewBox="0 0 84 22" width={width}>
+      <rect fill="#6C2FF2" height="22" rx="6" width="22" />
+      <path d="M6 15.5V7l5 5.5L16 7v8.5" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+      <circle cx="17.5" cy="4.6" fill="#FFEA8D" r="2" />
+      <text fill={color} fontFamily="Pretendard Variable, Pretendard, sans-serif" fontSize="16.5" fontWeight="800" letterSpacing="-0.6" x="26" y="16.5">
+        뉴트리핏
+      </text>
+    </svg>
+  )
+}
+
 // Header (72px): drawer with the full menu tree, search with a target switch (💊/🍽/📝/🩸), quick links, login.
 export function SiteHeader({ items, siteName }: { items: Item[]; siteName: string }) {
   const [open, setOpen] = useState(false)
@@ -63,7 +77,7 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
         <button aria-controls="nf-drawer" aria-expanded={open} aria-label="전체 메뉴 열기" className="nf-burger" onClick={() => setOpen(true)} type="button">
           <span aria-hidden="true" />
         </button>
-        <Link aria-label={`${siteName} 홈`} className="nf-logo" href="/">
+        <Link aria-label={`${siteName} 홈`} className="nf-logo nf-logo--side" href="/">
           <svg aria-hidden="true" height="28" viewBox="0 0 32 32" width="28">
             <rect fill="#6C2FF2" height="32" rx="9" width="32" />
             <path d="M9 22V10l7 8 7-8v12" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
@@ -71,8 +85,12 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
           </svg>
           <span>{siteName}</span>
         </Link>
+        <Link aria-label={`${siteName} 홈`} className="nf-logo--center" href="/" tabIndex={-1}>
+          <Wordmark />
+        </Link>
+        <div className="nf-search">
         <form
-          className="nf-search"
+          className="nf-search__box"
           onSubmit={(event) => {
             event.preventDefault()
             const q = String(new FormData(event.currentTarget).get('q') ?? '').trim()
@@ -111,15 +129,16 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
             {LENS}
           </button>
         </form>
+        </div>
         <nav aria-label="바로가기" className="nf-quick">
           <Link className="nf-quick__partner" href="/partnership">
             제휴 문의
           </Link>
           <Link className="nf-quick__plain" href="/qna">
-            건강 Q&A
+            건강 질문
           </Link>
           <Link className="nf-quick__point" href="/analysis">
-            조합 분석
+            조합 분석기
           </Link>
           {me ? (
             <Link className="nf-login" href="/my">

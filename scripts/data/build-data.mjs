@@ -446,10 +446,36 @@ const recipeRows = arr(recipesJson, 'recipes', 'items').map((r, i) => ({
 counts.recipes = recipeRows.length
 if (recipeRows.length) writeSql('30-recipes', upsert('recipes', ['id', 'name', 'category', 'method', 'kcal', 'carb', 'protein', 'fat', 'sodium', 'ingredients', 'steps', 'tip', 'hashtag', 'image', 'src', 'publish_at'], recipeRows, ['id']))
 
-// Coupang deep links issued by scripts/data/coupang-deeplinks (REPL), keyed by product id or search key.
-const deep = fs.existsSync(path.join(OUT, 'deeplinks.json')) ? JSON.parse(fs.readFileSync(path.join(OUT, 'deeplinks.json'), 'utf8')) : []
-if (deep.length) writeSql('40-deeplinks', upsert('deeplinks', ['key', 'url', 'issued_at'], deep, ['key']))
+// Coupang deep links issued by the parent (Partners API), keyed by product id or search key.
+// Source: <src>/mfds/out/deeplinks.json [{key,url,target,match,title,img,price,productId}] (falls back to .data-build/deeplinks.json).
+// Rules: only link.coupang.com/a/ short links; match=product → '쿠팡에서 보기' card, match=search → '쿠팡에서 검색 결과 보기' text button,
+// anything else is dropped (no button). Card images are only our local copies (public/products/<productId>.webp); remote images are never used.
+const deepSrc = [path.join(SRC, 'mfds', 'out', 'deeplinks.json'), path.join(OUT, 'deeplinks.json')].find((f) => fs.existsSync(f))
+const deepRaw = deepSrc ? JSON.parse(fs.readFileSync(deepSrc, 'utf8')) : []
+const deep = (Array.isArray(deepRaw) ? deepRaw : deepRaw.items ?? [])
+  .filter((d) => d && typeof d.key === 'string' && /^https:\/\/link\.coupang\.com\/a\//.test(String(d.url ?? '')) && (d.match === 'product' || d.match === 'search'))
+  .map((d) => {
+    const pid = d.productId != null ? String(d.productId) : null
+    const local = pid && fs.existsSync(path.join(ROOT, 'public', 'products', `${pid}.webp`)) ? `/products/${pid}.webp` : null
+    return {
+      key: d.key,
+      url: d.url,
+      target: d.target ?? null,
+      match: d.match,
+      title: d.match === 'product' ? (d.title ?? null) : null,
+      img: d.match === 'product' ? local : null,
+      price: d.match === 'product' && Number.isFinite(Number(d.price)) && d.price !== null ? Math.round(Number(d.price)) : null,
+      product_id: pid,
+      issued_at: d.issued_at ?? d.issuedAt ?? TODAY,
+    }
+  })
+if (deep.length) {
+  writeSql('40-deeplinks', upsert('deeplinks', ['key', 'url', 'issued_at'], deep, ['key']))
+  writeSql('41-coupang-links', upsert('coupang_links', ['key', 'url', 'target', 'match', 'title', 'img', 'price', 'product_id', 'issued_at'], deep, ['key']))
+}
 counts.deeplinks = deep.length
+counts.deeplinksProduct = deep.filter((d) => d.match === 'product').length
+counts.deeplinksSearch = deep.filter((d) => d.match === 'search').length
 
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ built: new Date().toISOString(), src: SRC, sample: SAMPLE, counts, missing, files: sqlFiles }, null, 2))
 writeJson('data-status.json', { built: TODAY, counts, missing })

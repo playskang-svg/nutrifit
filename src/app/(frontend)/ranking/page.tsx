@@ -5,8 +5,8 @@ import { pageMeta } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 export const metadata = pageMeta({
-  title: `${year()} 영양제 순위 · 식약처 신고 정보로 매긴 객관 지표 랭킹`,
-  description: '광고·인기 순위가 아닌, 기능성 인정 원료 수·1일 함량 표기·섭취기준 충족·위해 이력 없음으로 매긴 영양제 랭킹. 선정 기준을 모두 공개합니다.',
+  title: `${year()} 영양제 기준별 정렬 · 기능성 원료 수·함량·위해 이력`,
+  description: '광고·인기·판매·후기 순위가 아닙니다. 식약처 신고 기능성 원료 수·1일 함량 표기·섭취기준 충족·위해 이력 없음·신고일로 정렬한 목록이며 기준을 모두 공개합니다.',
   path: '/ranking',
 })
 

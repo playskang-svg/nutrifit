@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props) {
   const list = key?.[0] ? `${kind}:${decodeURIComponent(key[0])}` : kind
   const label = listLabel(list)
   return pageMeta({
-    title: `${year()} ${label} 영양제 순위 · 객관 지표 랭킹`,
-    description: `${label} 기준 영양제를 식약처 신고 기능성·1일 함량·섭취기준 충족·위해 이력으로 순위를 매겼어요. 광고 순위가 아니며 선정 기준을 공개합니다.`,
+    title: `${year()} ${label} 영양제 기준별 정렬 · 원료 수·함량·위해 이력`,
+    description: `${label} 영양제를 식약처 신고 기능성 원료 수·1일 함량·섭취기준 충족·위해 이력·신고일로 정렬했어요. 인기·판매·후기 순위가 아니며 기준을 공개합니다.`,
     path: key?.[0] ? listPath(list) : `/ranking/${kind}`,
   })
 }

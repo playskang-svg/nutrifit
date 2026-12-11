@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 
-import { AffiliateCards, CoupangSearchButton, SourceNote } from '@/components/data/Blocks'
+import { AffiliateCards, CoupangLinkBlock, SourceNote } from '@/components/data/Blocks'
 import { PctBars } from '@/components/data/Charts'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
@@ -92,7 +92,7 @@ export default async function ProductDetailPage({ params }: Props) {
             </ul>
             <div className="d-btns">
               {!risky && deeplink ? (
-                <CoupangSearchButton label="최저가 보러가기" pageType="product" productId={p.id} slug={`product:${p.id}`} url={deeplink} />
+                <CoupangLinkBlock link={deeplink} pageType="product" productId={p.id} slug={`product:${p.id}`} />
               ) : (
                 <a className="d-btn" href="#detail">
                   신고 정보 보기

@@ -17,6 +17,7 @@ import { getClient, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/
 
 import './styles.css'
 import './design.css'
+import './layout.css'
 
 const ADSENSE_CLIENT = 'ca-pub-4030620718116834'
 const GA_ID = 'G-NMFBKTV6LS'
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         ) : null}
       </head>
       <body>
+        <div className="nf-root">
         <a className="skip" href="#main">
           본문 바로가기
         </a>
@@ -88,6 +90,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main">{children}</main>
         <SiteFooter items={nav.footer?.length ? nav.footer : FOOTER_LINKS} />
         <SiteChrome />
+        </div>
         <Reveal />
         {live ? (
           <>
