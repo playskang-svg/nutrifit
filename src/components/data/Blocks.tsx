@@ -25,18 +25,21 @@ export function SourceNote({ sources, kind = 'general', extra }: { sources: Sour
   const list = sources.filter((s) => (seen.has(s.dataset) ? false : seen.add(s.dataset)))
   return (
     <aside aria-label="데이터 출처" className="d-source">
-      <p className="d-source__title">📚 데이터 출처</p>
-      <ul>
-        {list.map((s) => (
-          <li key={s.dataset}>
-            <b>{s.org}</b> · {s.url ? <a href={s.url} rel="noopener" target="_blank">{s.dataset}</a> : s.dataset}
-            {s.date ? <span className="d-source__date"> · 기준 {s.date}</span> : null}
-            {s.license ? <span className="d-source__date"> · {s.license}</span> : null}
-          </li>
-        ))}
-      </ul>
-      {extra ? <p>{extra}</p> : null}
-      <p className="d-source__note">{DISCLAIMERS[kind]}</p>
+      {/* inner panel: on the /nutrients phone layout it is the 390x390 full-bleed panel (reference ad slot size) */}
+      <div className="d-source__in">
+        <p className="d-source__title">📚 데이터 출처</p>
+        <ul>
+          {list.map((s) => (
+            <li key={s.dataset}>
+              <b>{s.org}</b> · {s.url ? <a href={s.url} rel="noopener" target="_blank">{s.dataset}</a> : s.dataset}
+              {s.date ? <span className="d-source__date"> · 기준 {s.date}</span> : null}
+              {s.license ? <span className="d-source__date"> · {s.license}</span> : null}
+            </li>
+          ))}
+        </ul>
+        {extra ? <p>{extra}</p> : null}
+        <p className="d-source__note">{DISCLAIMERS[kind]}</p>
+      </div>
     </aside>
   )
 }
