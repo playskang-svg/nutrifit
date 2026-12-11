@@ -2127,4 +2127,43 @@ a.nf-logo--center:active {
   .h-trust__text {
     padding: 0 10px;
   }
+}/* phones: compact header while scrolled (reference .h-header.scroll: 104 -> 57, 0.3s; logo to y -50, search 59,9 311 wide) */
+@media (max-width: 767px) {
+  .nf-header.site-header,
+  .nf-header__inner {
+    transition: height 0.3s;
+  }
+  .nf-logo--center,
+  .nf-search {
+    transition: all 0.3s;
+  }
+  .nf-search__go {
+    position: absolute;
+    top: 1px;
+    right: 10px;
+    margin: 0;
+  }
+  html.nf-scrolled .nf-header.site-header,
+  html.nf-scrolled .nf-header__inner {
+    height: 57px;
+  }
+  html.nf-scrolled .nf-logo--center {
+    top: -50px;
+  }
+  html.nf-scrolled .nf-search {
+    top: 9px;
+    left: 59px;
+  }
+}/* the old scroll-tinted header (styles.css head-tone) is not in the reference: header stays white */
+.nf-header.site-header {
+  animation: none;
+}
+@media (max-width: 767px) {
+  /* reference .all-wrap-in padding-top 104 -> 77 while the header is compact */
+  html.nf-scrolled .nf-root {
+    padding-top: 77px;
+  }
+  html.nf-scrolled .nf-search__box {
+    border-radius: 19px;
+  }
 }
