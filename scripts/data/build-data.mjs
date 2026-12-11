@@ -328,6 +328,33 @@ writeSql('11-food-top', [
 // Health functional foods (품목제조신고), functional ingredients, recalls.
 const riskRows = arr(read('mfds/out/risk-products.json', 'risk-products.sample.json'), 'items', 'products', 'recalls').map(normalizeRisk).filter((r) => r.id)
 const ingRows = arr(read('mfds/out/hf-ingredients.json', 'hf-ingredients.sample.json'), 'items', 'ingredients').map(normalizeIngredient).filter((r) => r.id)
+// Notified-ingredient status vs the latest 고시전문 (deleted/changed). Deleted rows keep their hf_ingredients row; the app hides claims and links.
+const hfChangesFile = path.join(SRC, 'mfds', 'out', 'hf-ingredients-changes.json')
+const hfChanges = fs.existsSync(hfChangesFile) ? JSON.parse(fs.readFileSync(hfChangesFile, 'utf8')) : { items: [], productMatch: { deleted: {} } }
+const squash = (s) => String(s ?? '').replace(/[\s·･ㆍ・․]/g, '')
+const changeRows = (hfChanges.items ?? [])
+  .filter((c) => c.status !== 'active')
+  .map((c) => ({
+    id: c.id,
+    code: c.code,
+    name: c.name,
+    status: c.status,
+    notice: c.basis?.notice ?? null,
+    notice_date: c.basis?.date ?? null,
+    effective: c.basis?.effective ?? null,
+    fields: (c.fields ?? []).join(','),
+    note: c.note ?? null,
+    match: c.status === 'deleted' ? (hfChanges.productMatch?.deleted?.[c.code]?.functionalityContains ?? squash(c.name)) : null,
+  }))
+const deletedHf = changeRows.filter((c) => c.status === 'deleted')
+// Drop "[원료명]…" claim segments of withdrawn ingredients (concerns/rankings must not rely on them).
+const stripGone = (text, gone) => String(text ?? '').split(/(?=\[)/).filter((seg) => { const h = seg.match(/^\[([^\]]*)\]/)?.[1]; return !(h && gone.some((c) => squash(h).includes(c.match))) }).join('')
+for (const c of hfChanges.items ?? []) {
+  const row = c.after?.functionality ? ingRows.find((r) => r.id === c.id) : null
+  if (row) row.functionality = c.after.functionality
+}
+counts.hfChanged = changeRows.filter((c) => c.status === 'changed').length
+counts.hfDeleted = deletedHf.length
 const hfDb = new Map(arr(read('mfds/out/hf-db.json'), 'items').filter((x) => x.report_no).map((x) => [x.report_no, x]))
 const prodRows = arr(read('mfds/out/hf-products.json', 'hf-products.sample.json'), 'items', 'products')
   .map(normalizeProduct)
@@ -341,7 +368,10 @@ const prodRows = arr(read('mfds/out/hf-products.json', 'hf-products.sample.json'
     const risks = matchRisk(p, riskRows)
     const blocked = blockedHits(p, riskRows)
     if (blocked.length) p.ingredients.blocked = blocked.map((b) => b.product)
-    return { ...p, concerns: productConcerns(p).join(','), risk_count: risks.length + blocked.length, publish_at: stageDate('products', i) }
+    const gone = deletedHf.filter((c) => c.match && squash(p.functionality).includes(c.match))
+    if (gone.length) p.ingredients.withdrawn = gone.map((c) => ({ code: c.code, name: c.name, notice: c.notice, date: c.notice_date, effective: c.effective, match: c.match }))
+    const forConcerns = gone.length ? { ...p, functionality: stripGone(p.functionality, gone) } : p
+    return { ...p, concerns: productConcerns(forConcerns).join(','), risk_count: risks.length + blocked.length, publish_at: stageDate('products', i) }
   })
 counts.products = prodRows.length
 counts.productsConsumer = prodRows.filter((p) => !p.is_material).length
@@ -353,6 +383,8 @@ counts.riskItems = riskRows.length
 const PROD_COLS = ['id', 'report_no', 'name', 'company', 'brand', 'permit_date', 'shape', 'is_material', 'functionality', 'intake', 'caution', 'raw_materials', 'standard', 'storage', 'shelf_life', 'ingredients', 'concerns', 'risk_count', 'publish_at', 'src']
 if (prodRows.length) writeSql('20-products', upsert('products', PROD_COLS, prodRows, ['id']))
 if (ingRows.length) writeSql('21-hf-ingredients', upsert('hf_ingredients', ['id', 'name', 'kind', 'functionality', 'daily_intake', 'caution', 'nutrient_slug', 'src'], ingRows, ['id']))
+writeSql('21-hf-changes', upsert('hf_changes', ['id', 'code', 'name', 'status', 'notice', 'notice_date', 'effective', 'fields', 'note', 'match'], changeRows, ['id']))
+counts.productsWithdrawnIngredient = prodRows.filter((p) => p.ingredients.withdrawn).length
 if (riskRows.length) writeSql('22-risk', upsert('risk_items', ['id', 'product', 'company', 'reason', 'method', 'grade', 'date', 'kind', 'item_type', 'hf', 'name_en', 'report_no', 'src'], riskRows, ['id']))
 
 // Objective rankings (no popularity data): published criteria live in src/lib/data/ranking-criteria.ts.

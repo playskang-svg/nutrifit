@@ -22,7 +22,7 @@ export type ProductRow = {
   publish_at: string | null
 }
 export type Product = ProductRow & {
-  ingredients: { slugs: string[]; declared: Declared[]; kfcdb?: { basis: string; serving: Record<string, string>; nutrients: Record<string, number>; basedate: string }; blocked?: string[] }
+  ingredients: { slugs: string[]; declared: Declared[]; kfcdb?: { basis: string; serving: Record<string, string>; nutrients: Record<string, number>; basedate: string }; blocked?: string[]; withdrawn?: Withdrawn[] }
 }
 export type ListProduct = Pick<ProductRow, 'id' | 'name' | 'company' | 'permit_date' | 'shape' | 'concerns' | 'risk_count' | 'is_material'>
 
@@ -41,7 +41,7 @@ export async function getProduct(id: string): Promise<Product | null> {
   } catch {
     /* keep empty */
   }
-  return { ...row, ingredients: { slugs: ingredients.slugs ?? [], declared: ingredients.declared ?? [], kfcdb: ingredients.kfcdb, blocked: ingredients.blocked } }
+  return { ...row, ingredients: { slugs: ingredients.slugs ?? [], declared: ingredients.declared ?? [], kfcdb: ingredients.kfcdb, blocked: ingredients.blocked, withdrawn: ingredients.withdrawn } }
 }
 
 // No ORDER BY in SQL: D1 stops scanning once LIMIT rows match, which keeps rows-read low on a 47k table.
@@ -99,12 +99,49 @@ export async function blockedIngredients(limit = 400) {
 }
 
 export type HfIngredient = { id: string; name: string; kind: string | null; functionality: string | null; daily_intake: string | null; caution: string | null; nutrient_slug: string | null }
+// 고시전문 대조 결과(hf_changes). Deleted notified ingredients keep their row but never show 기능성 문구 or purchase links.
+export type Withdrawn = { code: string; name: string; notice: string | null; date: string | null; effective: string | null; match: string }
+export type HfChange = { id: string; code: string | null; name: string; status: 'deleted' | 'changed'; notice: string | null; notice_date: string | null; effective: string | null; note: string | null; match: string | null }
+export async function deletedIngredients() {
+  return all<HfChange>("SELECT * FROM hf_changes WHERE status = 'deleted'")
+}
+const withoutDeleted = async (rows: HfIngredient[]) => {
+  const gone = new Set((await deletedIngredients()).map((c) => c.id))
+  return rows.filter((r) => !gone.has(r.id))
+}
 export async function ingredientsForNutrient(slug: string) {
-  return all<HfIngredient>('SELECT * FROM hf_ingredients WHERE nutrient_slug = ? LIMIT 12', slug)
+  return withoutDeleted(await all<HfIngredient>('SELECT * FROM hf_ingredients WHERE nutrient_slug = ? LIMIT 13', slug)).then((r) => r.slice(0, 12))
 }
 export async function ingredientsMatching(words: string[], limit = 12) {
   if (!words.length) return []
-  return all<HfIngredient>(`SELECT * FROM hf_ingredients WHERE ${words.map(() => 'functionality LIKE ?').join(' OR ')} LIMIT ?`, ...words.map((w) => `%${w}%`), limit)
+  const rows = await all<HfIngredient>(`SELECT * FROM hf_ingredients WHERE ${words.map(() => 'functionality LIKE ?').join(' OR ')} LIMIT ?`, ...words.map((w) => `%${w}%`), limit + 4)
+  return (await withoutDeleted(rows)).slice(0, limit)
+}
+// Deleted ingredients whose former 기능성 matched these words (for the "목록에서 뺐어요" note).
+export async function deletedMatching(words: string[]) {
+  if (!words.length) return []
+  const ids = await all<{ id: string }>(`SELECT id FROM hf_ingredients WHERE ${words.map(() => 'functionality LIKE ?').join(' OR ')}`, ...words.map((w) => `%${w}%`))
+  const hit = new Set(ids.map((r) => r.id))
+  return (await deletedIngredients()).filter((c) => hit.has(c.id))
+}
+const squash = (s: string) => s.replace(/[\s·･ㆍ・․]/g, '')
+// Drop "[원료명] 기능성…" segments that belong to a withdrawn ingredient.
+export function stripWithdrawnClaims(text: string | null | undefined, withdrawn: Withdrawn[] | undefined) {
+  if (!text || !withdrawn?.length) return text ?? null
+  const keys = withdrawn.map((w) => w.match)
+  return text
+    .split(/(?=\[)/)
+    .filter((seg) => {
+      const head = seg.match(/^\[([^\]]*)\]/)?.[1]
+      return !(head && keys.some((k) => squash(head).includes(k)))
+    })
+    .join('')
+    .trim()
+}
+export const withdrawnNotice = (w: Withdrawn) => {
+  const d = w.date ? w.date.replace(/^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/, '$1.$2.$3') : ''
+  const eff = w.effective ? w.effective.replace(/^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/, '$1.$2.$3') : ''
+  return { title: `${w.name}: ${d} 고시로 기능성 원료에서 삭제`, detail: `${w.notice ?? '식약처 고시'}(${d})로 건강기능식품 기능성 원료에서 삭제됐어요${eff ? `(${eff} 시행)` : ''}. 이 원료의 기능성 문구는 표시하지 않아요.` }
 }
 export async function productCount() {
   return first<{ n: number; c: number }>('SELECT count(*) AS n, sum(is_material = 0) AS c FROM products')

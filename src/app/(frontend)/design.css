@@ -2067,3 +2067,20 @@ body {
     white-space: nowrap;
   }
 }
+/* 고시로 삭제된 기능성 원료 안내 (2026-12-11) */
+.d-alert.is-withdrawn {
+  border-color: #ffd8a8;
+  background: #fff9db;
+  color: #8a4b08;
+}
+.d-alert.is-withdrawn a {
+  color: inherit;
+  text-decoration: underline;
+}
+.d-note.is-withdrawn {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff9db;
+  color: #8a4b08;
+}

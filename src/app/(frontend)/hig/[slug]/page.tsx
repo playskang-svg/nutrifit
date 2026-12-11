@@ -8,7 +8,7 @@ import concernsJson from '@/data/concerns.json'
 import { foodTop } from '@/lib/data/foods'
 import { year } from '@/lib/data/format'
 import { extraPhrase } from '@/lib/data/keywords'
-import { ingredientsMatching, productPath, rankingList } from '@/lib/data/products'
+import { deletedMatching, ingredientsMatching, productPath, rankingList, withdrawnNotice } from '@/lib/data/products'
 import { dictBySlug, FOOD_FIELDS } from '@/lib/data/refs'
 import { SOURCES } from '@/lib/data/sources'
 import { pageMeta } from '@/lib/seo'
@@ -34,7 +34,7 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
   const { slug } = await params
   const c = CONCERNS.find((x) => x.slug === slug)
   if (!c) notFound()
-  const [ingredients, ranks, foods] = await Promise.all([ingredientsMatching(c.match, 12), rankingList(`concern:${c.slug}`, 10), c.keys[0] ? foodTop(c.keys[0], 10) : []])
+  const [ingredients, removed, ranks, foods] = await Promise.all([ingredientsMatching(c.match, 12), deletedMatching(c.match), rankingList(`concern:${c.slug}`, 10), c.keys[0] ? foodTop(c.keys[0], 10) : []])
   const field = FOOD_FIELDS.find((f) => f.key === c.keys[0])
   return (
     <Wide active="/hig" banner={{ title: <>{c.name},<br /><em>내 영양제로 충분할까?</em></>, href: '/analysis', cta: '무료 조합 분석하기' }}>
@@ -52,6 +52,14 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
         </div>
         <div className="d-sec">
           <h2>식약처가 인정한 기능성 원료</h2>
+          {removed.map((r) => {
+            const t = withdrawnNotice({ code: r.code ?? '', name: r.name, notice: r.notice, date: r.notice_date, effective: r.effective, match: r.match ?? '' })
+            return (
+              <p className="d-note is-withdrawn" key={r.id} role="note">
+                <b>{t.title}</b> · {t.detail} 아래 목록에서 뺐어요.
+              </p>
+            )
+          })}
           {ingredients.length ? (
             <ul className="d-list">
               {ingredients.map((i) => (

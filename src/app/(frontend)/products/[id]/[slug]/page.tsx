@@ -8,7 +8,7 @@ import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
 import { fmt, ymd } from '@/lib/data/format'
 import { extraPhrase } from '@/lib/data/keywords'
-import { brandPath, deeplinkFor, getProduct, productPath, productRanks, productRisks, productSlug, similarProducts, splitCautions, splitClaims } from '@/lib/data/products'
+import { brandPath, deeplinkFor, getProduct, productPath, productRanks, productRisks, productSlug, similarProducts, splitCautions, splitClaims, stripWithdrawnClaims, withdrawnNotice } from '@/lib/data/products'
 import { listLabel, listPath } from '@/lib/data/ranking'
 import { dictBySlug, nutrientRef } from '@/lib/data/refs'
 import { judge, kdriForRef, toKeyUnit } from '@/lib/data/score.mjs'
@@ -43,7 +43,10 @@ export default async function ProductDetailPage({ params }: Props) {
   if (decodeURIComponent(slug) !== productSlug(p.name)) permanentRedirect(productPath(p))
   const [risks, ranks, similar, deeplink] = await Promise.all([productRisks(p), productRanks(p.id), similarProducts(p, 6), deeplinkFor(`product:${p.id}`)])
   const risky = risks.length > 0 || p.risk_count > 0 || (p.ingredients.blocked?.length ?? 0) > 0
-  const claims = splitClaims(p.functionality)
+  // 고시로 삭제된 기능성 원료가 들어간 제품: 안내를 맨 위에, 그 원료의 기능성 문구와 구매 링크는 빼요.
+  const withdrawn = p.ingredients.withdrawn ?? []
+  const noBuy = risky || withdrawn.length > 0
+  const claims = splitClaims(stripWithdrawnClaims(p.functionality, withdrawn))
   const cautions = splitCautions(p.caution)
   const concerns = (p.concerns ?? '').split(',').filter(Boolean)
   // 1일 섭취량 기준 함량 vs 성인(30대 여성/남성) 권장량: 공개(필라이즈는 앱 잠금).
@@ -73,6 +76,18 @@ export default async function ProductDetailPage({ params }: Props) {
         })}
       />
       <Breadcrumbs items={trail} />
+      {withdrawn.map((w) => {
+        const t = withdrawnNotice(w)
+        return (
+          <div className="d-alert is-withdrawn" key={w.code} role="note">
+            <b>⚠ {t.title}</b>
+            {t.detail} 이 제품에는 구매 링크를 두지 않습니다.{' '}
+            <a href="https://www.mfds.go.kr/brd/m_211/view.do?seq=14973" rel="noopener" target="_blank">
+              고시 원문
+            </a>
+          </div>
+        )
+      })}
       <section className="d-card">
         <div className="d-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -91,7 +106,7 @@ export default async function ProductDetailPage({ params }: Props) {
               {risky ? <li className="is-bad">위해·회수 이력 있음</li> : <li className="is-ok">위해·회수 이력 없음</li>}
             </ul>
             <div className="d-btns">
-              {!risky && deeplink ? (
+              {!noBuy && deeplink ? (
                 <CoupangLinkBlock link={deeplink} pageType="product" productId={p.id} slug={`product:${p.id}`} />
               ) : (
                 <a className="d-btn" href="#detail">
@@ -288,7 +303,7 @@ export default async function ProductDetailPage({ params }: Props) {
         </section>
       ) : null}
 
-      {!risky && p.ingredients.slugs.length ? (
+      {!noBuy && p.ingredients.slugs.length ? (
         <section className="d-card">
           <AffiliateCards keys={p.ingredients.slugs} pageType="product" title="같은 성분이 들어간 쿠팡 제품" />
         </section>
