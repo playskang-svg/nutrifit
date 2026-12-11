@@ -33,12 +33,22 @@ function HeroArt({ kind }: { kind: HeroSlide['art'] }) {
 
 export function HomeHero({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(1)
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
+    // No autoplay while the pointer or focus is on the banner, or when reduced motion is requested.
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => setActive((a) => (a + 1) % slides.length), 6000)
     return () => window.clearInterval(id)
-  }, [slides.length])
+  }, [slides.length, paused])
   return (
-    <section aria-label="주요 안내" className="h-hero">
+    <section
+      aria-label="주요 안내"
+      className="h-hero"
+      onBlur={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       <div className="h-hero__track" style={{ transform: `translateX(calc(${-active} * (100% + 20px)))` }}>
         {slides.map((s, i) => (
           <div aria-hidden={i !== active} className="h-hero__slide" key={s.title}>

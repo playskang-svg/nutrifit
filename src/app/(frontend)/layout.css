@@ -609,7 +609,8 @@ body {
   line-height: 48px;
   letter-spacing: -0.02em;
 }
-.h-trust__bar {
+.h-trust::before {
+  content: '';
   position: absolute;
   top: 120px;
   left: calc(50% - 20px);
@@ -1024,7 +1025,7 @@ body {
     font-size: 24px;
     line-height: 24px;
   }
-  .h-trust__bar {
+  .h-trust::before {
     top: 36px;
   }
   .h-trust__text {
@@ -1484,4 +1485,100 @@ body {
   color: #e03c31;
   font-size: 15px;
   font-weight: 700;
+}
+/* ---------- v3 visual parity (2026-12-11): fixes the block score could not see ---------- */
+/* Partners notice only on pages that actually carry a Coupang card or link (space kept so the layout does not move). */
+.nf-root:not(:has([data-aff], a[rel~='sponsored'])) > .disclosure {
+  visibility: hidden;
+}
+.h-strip {
+  display: none;
+}
+@media (min-width: 768px) {
+  /* inactive carousel slides are not visible (reference shows one slide only) */
+  .h-hero__slide,
+  .h-feat__slide {
+    transition: opacity 0.4s ease;
+  }
+  .h-hero__slide[aria-hidden='true'],
+  .h-feat__slide[aria-hidden='true'] {
+    opacity: 0;
+  }
+  /* hero dots 8x8, 8 apart, active same size #535968 */
+  .h-hero__dots button,
+  .h-hero__dots button[aria-pressed='true'] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e6e9ed;
+  }
+  .h-hero__dots button[aria-pressed='true'] {
+    border-radius: 5px;
+    background: #535968;
+  }
+  /* feature dots 10x10, 8 apart, centred on the page, y 1480 */
+  .h-feat__dots {
+    width: 920px;
+    margin-top: 9px;
+  }
+  .h-feat__dots button,
+  .h-feat__dots button[aria-pressed='true'] {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #eae7fd;
+  }
+  .h-feat__dots button[aria-pressed='true'] {
+    border-radius: 5px;
+    background: #6c2ff2;
+  }
+  /* public-data strip 0,623 1440x150 (cards in one 850x150 drawing) */
+  .h-stats {
+    display: none;
+  }
+  .h-strip {
+    display: flex;
+    justify-content: center;
+    height: 150px;
+    margin-top: 32px;
+  }
+  .h-strip svg {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  /* bottom band: off screen (y 930) until the page is scrolled, like the reference */
+  .nf-band.is-on:not(.is-scrolled) {
+    transform: translateY(100px);
+  }
+  .nf-band {
+    transition: transform 0.3s ease;
+  }
+  /* ask button 1245,812 at the top of the page; above the band once it shows */
+  .nf-ask,
+  .nf-ask.is-up {
+    bottom: 32px;
+  }
+  .nf-ask.is-up.is-scrolled {
+    bottom: 132px;
+  }
+}/* burger icon 27x21 at 100,25 (button 27x41) */
+.nf-burger__icon {
+  display: block;
+  margin: 0 auto;
+}
+@media (min-width: 768px) {
+  /* the reference header shows no logo at this width (its logo sits under the search box) */
+  .nf-logo--side {
+    display: none;
+  }
+}@media (min-width: 768px) {
+  /* feature text column per slide, same order and widths as the reference slides (278/309/376/300/318/355/313) */
+  .h-feat__slide:nth-child(1) .h-feat__col { width: 278px; }
+  .h-feat__slide:nth-child(2) .h-feat__col { width: 309px; }
+  .h-feat__slide:nth-child(3) .h-feat__col { width: 376px; }
+  .h-feat__slide:nth-child(4) .h-feat__col { width: 300px; }
+  .h-feat__slide:nth-child(5) .h-feat__col { width: 318px; }
+  .h-feat__slide:nth-child(6) .h-feat__col { width: 355px; }
+  .h-feat__slide:nth-child(7) .h-feat__col { width: 313px; }
 }

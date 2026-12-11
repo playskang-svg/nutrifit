@@ -75,7 +75,9 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
     <header className="site-header nf-header">
       <div className="nf-header__inner">
         <button aria-controls="nf-drawer" aria-expanded={open} aria-label="전체 메뉴 열기" className="nf-burger" onClick={() => setOpen(true)} type="button">
-          <span aria-hidden="true" />
+          <svg aria-hidden="true" className="nf-burger__icon" height="21" viewBox="0 0 27 21" width="27">
+            <path d="M1.5 1.5h24M1.5 10.5h24M1.5 19.5h24" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
+          </svg>
         </button>
         <Link aria-label={`${siteName} 홈`} className="nf-logo nf-logo--side" href="/">
           <svg aria-hidden="true" height="28" viewBox="0 0 32 32" width="28">

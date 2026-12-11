@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { FeatureSlider, HomeHero, type Feature, type HeroSlide } from '@/components/home/HomeParts'
+import { StatStrip } from '@/components/home/StatStrip'
 import { first } from '@/lib/data/db'
 import { fmt } from '@/lib/data/format'
 import { TRUST_ORGS } from '@/lib/data/sources'
@@ -43,11 +44,11 @@ export default async function HomePage() {
     columns = 0
   }
   const stats = [
-    { label: '음식 영양성분', value: fmt(foods?.n ?? 0, 0), unit: '종', href: '/foods' },
-    { label: '건강기능식품', value: fmt(products?.n ?? 0, 0), unit: '개', href: '/products' },
-    { label: '기능성 원료', value: fmt(ingredients?.n ?? 0, 0), unit: '종', href: '/nutrients' },
-    { label: '위해·회수 정보', value: fmt(risks?.n ?? 0, 0), unit: '건', href: '/safety' },
-    { label: '영양 칼럼', value: fmt(columns, 0), unit: '편', href: '/columns' },
+    { label: '음식 영양성분', value: fmt(foods?.n ?? 0, 0), unit: '종', href: '/foods', note: '공공 DB' },
+    { label: '건강기능식품', value: fmt(products?.n ?? 0, 0), unit: '개', href: '/products', note: '' },
+    { label: '기능성 원료', value: fmt(ingredients?.n ?? 0, 0), unit: '종', href: '/nutrients', note: '' },
+    { label: '위해·회수 정보', value: fmt(risks?.n ?? 0, 0), unit: '건', href: '/safety', note: '식약처 공개' },
+    { label: '영양 칼럼', value: fmt(columns, 0), unit: '편', href: '/columns', note: '' },
   ]
   return (
     <div className="h-home">
@@ -56,6 +57,7 @@ export default async function HomePage() {
         <div className="h-intro__kicker">공공 데이터와 공식 기준으로 만든 영양 정보 서비스</div>
         <div className="h-intro__l1">영양제, 음식, 혈당, 운동까지</div>
         <div className="h-intro__l2">뉴트리핏 하나로 근거부터 확인하세요</div>
+        <StatStrip stats={stats} />
         <ul className="h-stats">
           {stats.map((s) => (
             <li key={s.label}>
@@ -75,8 +77,7 @@ export default async function HomePage() {
         <h2 className="h-trust__title" id="h-trust-title">
           뉴트리핏은 출처를 밝혀요.
         </h2>
-        <i aria-hidden="true" className="h-trust__bar" />
-        <p className="h-trust__text">
+                <p className="h-trust__text">
           뉴트리핏은 국내외 공공 기관의 데이터셋과
           <br className="br-m" /> 기준만 사용하고
           <br className="br-d" /> 모든 화면 아래에
