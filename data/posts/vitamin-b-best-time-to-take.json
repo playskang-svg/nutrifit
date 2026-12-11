@@ -8,7 +8,7 @@
   "primaryKeyword": "비타민B 먹는 시간",
   "hubs": [
     {
-      "kind": "supplement",
+      "kind": "nutrient",
       "slug": "vitamin-b-complex"
     }
   ],

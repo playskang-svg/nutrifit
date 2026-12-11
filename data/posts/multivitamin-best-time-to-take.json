@@ -8,7 +8,7 @@
   "primaryKeyword": "종합비타민 먹는 시간",
   "hubs": [
     {
-      "kind": "supplement",
+      "kind": "nutrient",
       "slug": "multivitamin"
     }
   ],

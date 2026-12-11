@@ -8,8 +8,8 @@
   "primaryKeyword": "수면에 좋은 음식",
   "hubs": [
     {
-      "kind": "symptom",
-      "slug": "insomnia"
+      "kind": "body",
+      "slug": "sleep"
     }
   ],
   "keyPoints": [

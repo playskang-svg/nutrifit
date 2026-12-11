@@ -8,8 +8,8 @@
   "primaryKeyword": "미역귀 먹는법",
   "hubs": [
     {
-      "kind": "food",
-      "slug": "seaweed"
+      "kind": "nutrient",
+      "slug": "iodine"
     }
   ],
   "keyPoints": [

@@ -8,8 +8,8 @@
   "primaryKeyword": "여드름 음식",
   "hubs": [
     {
-      "kind": "symptom",
-      "slug": "acne"
+      "kind": "body",
+      "slug": "skin"
     }
   ],
   "keyPoints": [
