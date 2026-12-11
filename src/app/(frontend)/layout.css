@@ -1582,3 +1582,26 @@ body {
   .h-feat__slide:nth-child(6) .h-feat__col { width: 355px; }
   .h-feat__slide:nth-child(7) .h-feat__col { width: 313px; }
 }
+@media (min-width: 768px) {
+  /* ad slot (reference: plain 960x280 iframe, no radius/background): outlined flat box, columns without inner cards */
+  .d-fill {
+    border-radius: 0;
+    background: transparent;
+  }
+  .d-fill__list li {
+    padding: 4px 0 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
+@media (min-width: 768px) {
+  /* reference tile is 151.6px tall (row pitch 171.6) */
+  .d-tilegrid a {
+    height: 151.6px;
+  }
+}
+@media (min-width: 768px) {
+  .d-pair {
+    margin-top: 20px;
+  }
+}
