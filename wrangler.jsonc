@@ -22,7 +22,7 @@
       // Public datasets and member data. database_id is a placeholder until `wrangler d1 create nutrifit-data`
       // runs (see docs/DATA-DEPLOY.md); local dev keys its SQLite file off this value.
       "binding": "DATA",
-      "database_id": "00000000-0000-4000-8000-00000000da7a",
+      "database_id": "728836f4-b606-4910-9340-3e520c455724",
       "database_name": "nutrifit-data",
       "migrations_dir": "migrations-data"
     }
