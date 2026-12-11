@@ -11530,5 +11530,323 @@
       "collectedAt": "2026-12-11"
     },
     "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "beet-1",
+    "kind": "food",
+    "name": "국내산 비트, 2kg, 1개",
+    "brand": "-",
+    "coupangProductId": 5932987328,
+    "link": "p-5932987328",
+    "image": "/products/5932987328.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "국내산 비트, 2kg",
+    "ulChecked": false,
+    "price": {
+      "value": 5880,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "beet-juice-1",
+    "kind": "food",
+    "name": "제주햇살애농원 직접 재배하고 가공한 레드비트즙50포100포 기타건강즙, 110ml, 50개",
+    "brand": "-",
+    "coupangProductId": 6617255082,
+    "link": "p-6617255082",
+    "image": "/products/6617255082.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "제주햇살애농원 직접 재배하고 가공한 레드비트즙50포100포 기타건강즙, 110ml, 50개",
+    "ulChecked": false,
+    "price": {
+      "value": 39000,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "anchovy-1",
+    "kind": "food",
+    "name": "바다원 안심이력제 볶음용 남해안 어린이멸치 (냉동), 150g, 1개",
+    "brand": "-",
+    "coupangProductId": 7225747692,
+    "link": "p-7225747692",
+    "image": "/products/7225747692.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "바다원 안심이력제 볶음용 남해안 어린이멸치 (냉동), 150g",
+    "ulChecked": false,
+    "price": {
+      "value": 5990,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "creatine-1",
+    "kind": "supplement",
+    "name": "삼대오백 크레아틴 모노 하이드레이트, 300g, 1개",
+    "brand": "-",
+    "coupangProductId": 9749509159,
+    "link": "p-9749509159",
+    "image": "/products/9749509159.webp",
+    "nutrient": "creatine",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "삼대오백 크레아틴 모노 하이드레이트, 300g",
+    "ulChecked": false,
+    "price": {
+      "value": 17900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "creatine-2",
+    "kind": "supplement",
+    "name": "잠백이 저스트 크레아틴, 300g, 1개",
+    "brand": "-",
+    "coupangProductId": 8474008747,
+    "link": "p-8474008747",
+    "image": "/products/8474008747.webp",
+    "nutrient": "creatine",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "잠백이 저스트 크레아틴, 300g",
+    "ulChecked": false,
+    "price": {
+      "value": 12900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "nurungji-1",
+    "kind": "food",
+    "name": "곰곰 우리쌀로 만든 끓여먹는 누룽지, 1kg, 1개",
+    "brand": "-",
+    "coupangProductId": 7505519859,
+    "link": "p-7505519859",
+    "image": "/products/7505519859.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "곰곰 우리쌀로 만든 끓여먹는 누룽지, 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 5980,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "rice-porridge-1",
+    "kind": "food",
+    "name": "오뚜기 고시히카리 쌀죽, 285g, 3개",
+    "brand": "-",
+    "coupangProductId": 7251658316,
+    "link": "p-7251658316",
+    "image": "/products/7251658316.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "오뚜기 고시히카리 쌀죽, 285g, 3개",
+    "ulChecked": false,
+    "price": {
+      "value": 6120,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "persimmon-frozen-1",
+    "kind": "food",
+    "name": "감미인 탈피 아이스홍시 (냉동), 1kg, 1개",
+    "brand": "-",
+    "coupangProductId": 5463323156,
+    "link": "p-5463323156",
+    "image": "/products/5463323156.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "감미인 탈피 아이스홍시 (냉동), 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 8590,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "persimmon-1",
+    "kind": "food",
+    "name": "감미인 청도반시 8~12개입, 1개, 1.5kg",
+    "brand": "-",
+    "coupangProductId": 9251744264,
+    "link": "p-9251744264",
+    "image": "/products/9251744264.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "감미인 청도반시 8~12개입, 1개, 1.5kg",
+    "ulChecked": false,
+    "price": {
+      "value": 5990,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "fresh-ginseng-1",
+    "kind": "food",
+    "name": "더굿진생 6년근인삼 수삼 금산인삼 원수삼, 1개, 세척인삼 대500g(8~10뿌리)",
+    "brand": "-",
+    "coupangProductId": 9061016763,
+    "link": "p-9061016763",
+    "image": "/products/9061016763.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "더굿진생 6년근인삼 수삼 금산인삼 원수삼, 1개, 세척인삼 대500g(8~10뿌리)",
+    "ulChecked": false,
+    "price": {
+      "value": 49800,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "greek-yogurt-1",
+    "kind": "food",
+    "name": "매일바이오 그릭요거트 무가당 플레인, 400g, 1개",
+    "brand": "-",
+    "coupangProductId": 7216495213,
+    "link": "p-7216495213",
+    "image": "/products/7216495213.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "매일바이오 그릭요거트 무가당 플레인, 400g",
+    "ulChecked": false,
+    "price": {
+      "value": 3420,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "lotus-root-1",
+    "kind": "food",
+    "name": "국내산 연근, 1kg, 1개",
+    "brand": "-",
+    "coupangProductId": 6695382944,
+    "link": "p-6695382944",
+    "image": "/products/6695382944.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "국내산 연근, 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 9900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "oats-rolled-1",
+    "kind": "food",
+    "name": "대구농산 냉장고 쏙 롤드 오트, 1.2kg, 1개",
+    "brand": "-",
+    "coupangProductId": 6386799209,
+    "link": "p-6386799209",
+    "image": "/products/6386799209.webp",
+    "nutrient": "oats",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "대구농산 냉장고 쏙 롤드 오트, 1.2kg",
+    "ulChecked": false,
+    "price": {
+      "value": 6980,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "jerusalem-artichoke-1",
+    "kind": "food",
+    "name": "자연닮음 국산 볶은 돼지감자 차, 1kg, 1개입, 1개",
+    "brand": "-",
+    "coupangProductId": 4711245214,
+    "link": "p-4711245214",
+    "image": "/products/4711245214.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "자연닮음 국산 볶은 돼지감자 차, 1kg, 1개입",
+    "ulChecked": false,
+    "price": {
+      "value": 18900,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "gomtang-1",
+    "kind": "food",
+    "name": "비비고 사골곰탕, 500g, 4개",
+    "brand": "-",
+    "coupangProductId": 7527803282,
+    "link": "p-7527803282",
+    "image": "/products/7527803282.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "비비고 사골곰탕, 500g, 4개",
+    "ulChecked": false,
+    "price": {
+      "value": 4590,
+      "unit": "pack",
+      "collectedAt": "2026-12-11"
+    },
+    "checkedAt": "2026-12-11"
   }
 ]
