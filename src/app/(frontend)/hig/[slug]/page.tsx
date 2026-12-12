@@ -40,6 +40,9 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
     <Wide active="/hig" banner={{ title: <>{c.name},<br /><em>내 영양제로 충분할까?</em></>, href: '/analysis', cta: '무료 조합 분석하기' }}>
       <DataHead lede={c.summary} thumb={{ kind: 'concern', title: c.name, subtitle: c.summary, emoji: c.emoji }} title={`${c.emoji} ${c.name}`} trail={[{ name: '건강고민', path: '/hig' }, { name: c.name, path: `/hig/${c.slug}` }]} />
       <section className="d-card">
+        <AffiliateCards keys={c.nutrients} pageType="concern" title={`${c.name} 성분이 들어간 쿠팡 제품`} />
+      </section>
+      <section className="d-card">
         <div className="d-sec">
           <h2>관련 성분</h2>
           <ul className="d-chips">
@@ -116,9 +119,6 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
           </div>
         ) : null}
         <SourceNote kind="supplement" sources={[SOURCES.hfIngredients, SOURCES.hfProducts, SOURCES.foodDish]} />
-      </section>
-      <section className="d-card">
-        <AffiliateCards keys={c.nutrients} pageType="concern" title={`${c.name} 성분이 들어간 쿠팡 제품`} />
       </section>
     </Wide>
   )
