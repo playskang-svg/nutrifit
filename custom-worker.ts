@@ -9,7 +9,7 @@ import { legacyRedirect } from './src/lib/legacy'
 // Low traffic means most visits would be cache misses at 5 minutes, and a miss is what risks Error 1102.
 const TTL_SECONDS = 6 * 60 * 60
 // Bump to drop every cached page on the next deploy, for example after a data push.
-const CACHE_VERSION = 7
+const CACHE_VERSION = 8
 // Member pages read the nf_session cookie on the server, so they must never be shared from the cache.
 const NEVER_CACHE = /^\/(admin|api|search|auth|my|partnership\/admin|qna\/ask|partnership\/submit)(\/|$)/
 const PROD_ROBOTS = 'User-agent: *\nAllow: /\n\nSitemap: https://nutrifit.kr/sitemap.xml\nSitemap: https://nutrifit.kr/sitemaps/index.xml\nSitemap: https://nutrifit.kr/rss.xml\n'

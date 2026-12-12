@@ -11,6 +11,7 @@ import { extraPhrase } from '@/lib/data/keywords'
 import { deletedMatching, ingredientsMatching, productPath, rankingList, withdrawnNotice } from '@/lib/data/products'
 import { dictBySlug, FOOD_FIELDS } from '@/lib/data/refs'
 import { SOURCES } from '@/lib/data/sources'
+import { faqPage } from '@/lib/jsonld'
 import { pageMeta } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -36,15 +37,40 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
   if (!c) notFound()
   const [ingredients, removed, ranks, foods] = await Promise.all([ingredientsMatching(c.match, 12), deletedMatching(c.match), rankingList(`concern:${c.slug}`, 10), c.keys[0] ? foodTop(c.keys[0], 10) : []])
   const field = FOOD_FIELDS.find((f) => f.key === c.keys[0])
+  const nutrientNames = c.nutrients.map((s) => dictBySlug(s)?.name ?? s)
+  const faq = [
+    {
+      q: `${c.name}에 좋은 성분은 무엇인가요?`,
+      a: `${c.name} 관련 대표 성분은 ${nutrientNames.join(', ')}입니다. 식약처 기능성 인정 여부는 원료마다 다르므로, 아래 기능성 원료 목록에서 인정 문구를 함께 확인하세요.`,
+    },
+    {
+      q: `${c.name} 영양제는 어떻게 고르나요?`,
+      a: `성분 함량이 1일 섭취량 기준에 맞는지, 식약처 기능성 문구가 표시된 제품인지 먼저 확인하세요. 이 페이지 상단 제품 카드와 객관 지표 상위 제품 목록에서 가격과 성분을 비교할 수 있습니다.`,
+    },
+    {
+      q: `${c.name}에 좋은 음식도 있나요?`,
+      a: field
+        ? `네. ${field.label}이(가) 많은 음식을 아래에 100g 기준으로 정리했습니다. 영양제와 함께 식단으로 보완하면 좋습니다.`
+        : `네. 관련 성분이 든 음식을 함께 챙기면 좋습니다. 성분별 음식 정보는 각 성분 페이지에서 확인할 수 있습니다.`,
+    },
+  ]
   return (
     <Wide active="/hig" banner={{ title: <>{c.name},<br /><em>내 영양제로 충분할까?</em></>, href: '/analysis', cta: '무료 조합 분석하기' }}>
-      <DataHead lede={c.summary} thumb={{ kind: 'concern', title: c.name, subtitle: c.summary, emoji: c.emoji }} title={`${c.emoji} ${c.name}`} trail={[{ name: '건강고민', path: '/hig' }, { name: c.name, path: `/hig/${c.slug}` }]} />
+      <DataHead ld={[faqPage(faq)]} lede={c.summary} thumb={{ kind: 'concern', title: c.name, subtitle: c.summary, emoji: c.emoji }} title={`${c.emoji} ${c.name}`} trail={[{ name: '건강고민', path: '/hig' }, { name: c.name, path: `/hig/${c.slug}` }]} />
       <section className="d-card">
         <AffiliateCards keys={c.nutrients} pageType="concern" title={`${c.name} 성분이 들어간 쿠팡 제품`} />
       </section>
       <section className="d-card">
         <div className="d-sec">
-          <h2>관련 성분</h2>
+          <h2>핵심 요약</h2>
+          <p>
+            <b>{c.name}</b> 관련 대표 성분은 {nutrientNames.join(', ')}입니다. 식약처가 인정한 기능성 원료 {ingredients.length}종과 객관 지표 상위 제품을 공개 데이터 기준으로 정리했습니다. 제품은 이 페이지 상단 카드에서 가격까지 바로 비교할 수 있습니다.
+          </p>
+        </div>
+      </section>
+      <section className="d-card">
+        <div className="d-sec">
+          <h2>{c.name}에 좋은 성분은 무엇인가요?</h2>
           <ul className="d-chips">
             {c.nutrients.map((s) => (
               <li key={s}>
@@ -54,7 +80,7 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
           </ul>
         </div>
         <div className="d-sec">
-          <h2>식약처가 인정한 기능성 원료</h2>
+          <h2>식약처가 인정한 {c.name} 기능성 원료는?</h2>
           {removed.map((r) => {
             const t = withdrawnNotice({ code: r.code ?? '', name: r.name, notice: r.notice, date: r.notice_date, effective: r.effective, match: r.match ?? '' })
             return (
@@ -84,7 +110,7 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
         </div>
         <div className="d-sec">
           <h2>
-            객관 지표 상위 제품 <Link href={`/ranking/concern/${c.slug}`} style={{ fontSize: 15, fontWeight: 500 }}>전체 순위 ›</Link>
+            {c.name} 제품, 객관 지표 상위 제품은? <Link href={`/ranking/concern/${c.slug}`} style={{ fontSize: 15, fontWeight: 500 }}>전체 순위 ›</Link>
           </h2>
           {ranks.length ? (
             <ol className="d-list">
@@ -118,6 +144,15 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
             </Link>
           </div>
         ) : null}
+        <div className="d-sec">
+          <h2>자주 묻는 질문</h2>
+          {faq.map((item) => (
+            <div key={item.q}>
+              <p><b>Q. {item.q}</b></p>
+              <p>A. {item.a}</p>
+            </div>
+          ))}
+        </div>
         <SourceNote kind="supplement" sources={[SOURCES.hfIngredients, SOURCES.hfProducts, SOURCES.foodDish]} />
       </section>
     </Wide>
