@@ -4,7 +4,7 @@ import { AffiliateCards, Chips, EmptyData, SourceNote } from '@/components/data/
 import { Hero, Tiles, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
-import { cardsFor } from '@/lib/data/affiliate'
+import { cardsFor, popularCards } from '@/lib/data/affiliate'
 import { fmt, ymd } from '@/lib/data/format'
 import { brandPath, productCount, productPath, searchProducts, topBrands } from '@/lib/data/products'
 import { SOURCES } from '@/lib/data/sources'
@@ -23,6 +23,10 @@ const REPRESENTATIVE = CONCERNS.slice(0, 15)
   .filter((card, index, all) => card && all.findIndex((other) => other?.url === card.url) === index)
   .slice(0, 8)
 
+// Card grid first (benchmark: pillyze): 24 popular products on the first screen,
+// concern tiles and the brand list below. Search results still lead when searching.
+const POPULAR = popularCards(24)
+
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const term = (await searchParams).q?.trim()
   return pageMeta({
@@ -40,7 +44,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <Wide active="/products">
       <JsonLd data={graph(crumbs([{ name: '영양제 검색', path: '/products' }]), collectionPage('영양제 제품 검색', `${SITE_URL}/products`, rows.slice(0, 20).map((p) => ({ name: p.name, url: productPath(p) }))))} />
-      <Hero emoji="💊" text={`식약처에 신고된 건강기능식품 ${fmt(count?.c ?? 0, 0)}개의 기능성·섭취량·주의사항을 그대로 공개해요.`} title="영양제 제품 검색" tone="violet" />
       <form action="/products" className="d-bigsearch" role="search">
         <label className="sr-only" htmlFor="prd-q">
           제품명 또는 회사명
@@ -74,9 +77,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           )}
         </section>
       ) : null}
+      {term ? null : <AffiliateCards cards={POPULAR} pageType="products-popular" title="인기 제품" />}
       <h2 className="d-h2">건강고민으로 찾기</h2>
       <Tiles items={CONCERNS.slice(0, 15).map((c) => ({ label: c.name, href: `/hig/${c.slug}`, emoji: c.emoji }))} />
       {term ? null : <AffiliateCards cards={REPRESENTATIVE} pageType="products" title="건강고민별 대표 제품" />}
+      <Hero emoji="💊" text={`식약처에 신고된 건강기능식품 ${fmt(count?.c ?? 0, 0)}개의 기능성·섭취량·주의사항을 그대로 공개해요.`} title="영양제 제품 검색" tone="violet" />
       <h2 className="d-h2">신고 제품이 많은 브랜드</h2>
       {brands.length ? <Chips items={brands.map((b) => ({ label: `${b.name} ${fmt(b.cnt, 0)}`, href: brandPath(b.name) }))} /> : <EmptyData what="브랜드" />}
       <p style={{ marginTop: 16 }}>

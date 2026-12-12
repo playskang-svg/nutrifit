@@ -1,7 +1,10 @@
 import Link from 'next/link'
 
+import { AffiliateCards } from '@/components/data/Blocks'
 import { FeatureSlider, HomeHero, type Feature, type HeroSlide } from '@/components/home/HomeParts'
 import { StatStrip } from '@/components/home/StatStrip'
+import concernsJson from '@/data/concerns.json'
+import { cardsFor, popularCards } from '@/lib/data/affiliate'
 import { first } from '@/lib/data/db'
 import { fmt } from '@/lib/data/format'
 import { TRUST_ORGS } from '@/lib/data/sources'
@@ -29,7 +32,24 @@ const FEATURES: Feature[] = [
   { icon: '💬', line1: '궁금한 건 물어보세요', accent: '건강 질문 답변', desc: '공공 기준과 문헌을 확인해\n출처와 함께 답해요.', href: '/qna', art: 'qna' },
 ]
 
-// Section order follows the benchmark home: hero carousel → service lines (+ our data counts) → feature slider → trust block.
+const CONCERNS = concernsJson as { slug: string; name: string; emoji: string; nutrients: string[] }[]
+
+// Product cards lead the home (benchmark: pillyze) — search and DB/analysis move below,
+// so a visitor sees buyable cards on the first screen instead of having to search first.
+const POPULAR = popularCards(12)
+const CONCERN_CARDS = CONCERNS.slice(0, 15)
+  .map((c) => cardsFor(c.nutrients, 1)[0])
+  .filter((card, index, all) => card && all.findIndex((other) => other?.url === card.url) === index)
+  .slice(0, 8)
+const NUTRIENT_SECTIONS = [
+  { key: 'omega-3', label: '오메가3' },
+  { key: 'probiotics', label: '유산균' },
+  { key: 'vitamin-c', label: '비타민C' },
+  { key: 'lutein', label: '루테인' },
+].map((s) => ({ ...s, cards: cardsFor([s.key], 4) }))
+
+// Section order: search + concern chips → product card sections → hero carousel →
+// service lines (+ our data counts) → feature slider → trust block.
 export default async function HomePage() {
   const [foods, products, ingredients, risks] = await Promise.all([
     first<{ n: number }>('SELECT count(*) AS n FROM foods'),
@@ -52,6 +72,37 @@ export default async function HomePage() {
   ]
   return (
     <div className="h-home">
+      <div className="h-shop">
+        <form action="/products" className="d-bigsearch h-shop__search" role="search">
+          <label className="sr-only" htmlFor="home-q">
+            제품명 또는 브랜드
+          </label>
+          <input id="home-q" name="q" placeholder="제품명이나 브랜드를 검색하세요 (예: 오메가3, 종근당)" type="search" />
+          <button aria-label="검색" type="submit">
+            <svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24"><circle cx="11" cy="11" fill="none" r="7" stroke="#fff" strokeWidth="2.4" /><path d="M16.5 16.5L21 21" stroke="#fff" strokeLinecap="round" strokeWidth="2.4" /></svg>
+          </button>
+        </form>
+        <nav aria-label="건강고민 바로가기" className="h-shop__chips">
+          {CONCERNS.slice(0, 12).map((c) => (
+            <Link href={`/hig/${c.slug}`} key={c.slug}>
+              <span aria-hidden="true">{c.emoji}</span> {c.name}
+            </Link>
+          ))}
+        </nav>
+        <AffiliateCards cards={POPULAR} pageType="home-popular" title="인기 제품" />
+        <AffiliateCards cards={CONCERN_CARDS} pageType="home-concern" title="건강고민별 대표 제품" />
+        {NUTRIENT_SECTIONS.map((s) => (
+          <AffiliateCards cards={s.cards} key={s.key} pageType={`home-${s.key}`} title={`${s.label} 인기 제품`} />
+        ))}
+        <p className="h-shop__more">
+          <Link className="d-pill" href="/products">
+            제품 전체 보기 →
+          </Link>{' '}
+          <Link className="d-pill" href="/ranking">
+            기준별 제품 순위 →
+          </Link>
+        </p>
+      </div>
       <HomeHero slides={SLIDES} />
       <section aria-label="뉴트리핏 소개" className="h-intro">
         <div className="h-intro__kicker">공공 데이터와 공식 기준으로 만든 영양 정보 서비스</div>

@@ -372,6 +372,57 @@ body {
 .h-home {
   background: #fff;
 }
+/* shop-first home: search + concern chips, then product card sections (.d-aff grid:
+   4 columns desktop, 2 columns mobile) before the hero/stats/analysis blocks. */
+.h-shop {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 8px;
+}
+.h-shop__search {
+  margin: 0 auto;
+}
+.h-shop__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0 8px;
+}
+.h-shop__chips a {
+  padding: 8px 14px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 999px;
+  background: #f8f8fa;
+  color: var(--ink, #101219);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.h-shop .d-aff {
+  margin-top: 36px;
+}
+.h-shop__more {
+  margin: 28px 0 12px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .h-shop {
+    padding: 16px 14px 4px;
+  }
+  .h-shop__chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .h-shop .d-aff {
+    margin-top: 28px;
+  }
+}
 /* hero: 60,102 1320x272 r20, neighbours peek 40px */
 .h-hero {
   position: relative;
