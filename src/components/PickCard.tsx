@@ -4,7 +4,21 @@ import type { AffiliateLink, Pick } from '@/payload-types'
 
 import { AffiliateAnchor } from './AffiliateAnchor'
 
-export function PickCard({ pick }: { pick: Pick }) {
+// Price only with its collection date, same wording as the data-page cards (Blocks.tsx).
+// No per-day price: pack size and serving days are not structured fields, so it cannot be derived.
+export function PickPrice({ price }: { price: Pick['price'] }) {
+  if (!price?.value) return null
+  const at = price.collectedAt ? String(price.collectedAt).slice(5, 10).replace('-', '.') : null
+  return (
+    <span className="pick-card__price">
+      {price.unit === 'day' ? '하루 ' : ''}
+      {price.value.toLocaleString('ko-KR')}원
+      {at ? <small> · {at} 기준, 변동될 수 있어요</small> : <small> · 변동될 수 있어요</small>}
+    </span>
+  )
+}
+
+export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: number; page?: string }) {
   // 건강기능식품 is a label claim: only shown when the label is confirmed (R30).
   const badge =
     pick.kind === 'supplement' && pick.isHealthFunctionalFood !== true
@@ -38,7 +52,12 @@ export function PickCard({ pick }: { pick: Pick }) {
         ) : null}
         {pick.reason ? <p className="pick-card__reason">{pick.reason}</p> : null}
         {pick.caution ? <p className="pick-card__caution">{pick.caution}</p> : null}
-        <AffiliateAnchor className="pick-card__go" link={pick.link}>
+        <PickPrice price={pick.price} />
+        <AffiliateAnchor
+          aff={{ slug: pick.key, page, pos, product: pick.coupangProductId ?? '' }}
+          className="pick-card__go"
+          link={pick.link}
+        >
           쿠팡에서 보기
         </AffiliateAnchor>
       </div>
@@ -50,7 +69,7 @@ export function PickCard({ pick }: { pick: Pick }) {
 export function PickSearch({ link, name }: { link?: AffiliateLink; name: string }) {
   if (!link) return null
   return (
-    <AffiliateAnchor className="pick-search" link={link}>
+    <AffiliateAnchor aff={{ slug: link.slug, page: 'pick-search', pos: 1 }} className="pick-search" link={link}>
       쿠팡에서 {name} 보기
     </AffiliateAnchor>
   )

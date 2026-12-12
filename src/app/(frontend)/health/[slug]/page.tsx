@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Props) {
             </section>
           ) : null}
           <FaqList items={post.faq ?? []} />
-          <ArticleEnd path={path} sources={post.sources} title={post.title} />
+          <ArticleEnd path={path} pick={ctx.picks.values().next().value ?? null} sources={post.sources} title={post.title} />
         </div>
       </article>
     </>

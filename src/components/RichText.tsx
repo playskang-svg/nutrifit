@@ -62,6 +62,9 @@ export function RichText({
   let headings = 0
   let banners = 0
   let inTimeline = false
+  // A nutrient's comparison row renders once per page; later picks of it stay single cards.
+  const compared = new Set<number>()
+  const nutrientIdOf = (pick: Pick) => (typeof pick.nutrient === 'object' ? pick.nutrient?.id : pick.nutrient)
   const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     ...defaultConverters,
     // Blocks this renderer does not know (or nodes from a newer editor) render nothing.
@@ -83,7 +86,27 @@ export function RichText({
         const search = /^search-(.+)$/.exec(pickId)?.[1]
         if (search) return <PickSearch link={links?.get(pickId)} name={nutrients.get(search)?.name ?? search} />
         const pick = picks.get(pickId)
-        return pick ? <PickCard pick={pick} /> : null
+        if (!pick) return null
+        // Same-nutrient picks loaded by richTextContext become a comparison row of up to three;
+        // the pick the author chose stays first, the rest follow by price.
+        const nutrientId = nutrientIdOf(pick)
+        if (typeof nutrientId === 'number' && !compared.has(nutrientId)) {
+          compared.add(nutrientId)
+          const siblings = [...picks.values()]
+            .filter((doc) => doc.key !== pick.key && nutrientIdOf(doc) === nutrientId && typeof doc.link === 'object')
+            .sort((a, b) => (a.price?.value ?? Infinity) - (b.price?.value ?? Infinity))
+            .slice(0, 2)
+          if (siblings.length) {
+            return (
+              <div className="pick-compare">
+                {[pick, ...siblings].map((doc, index) => (
+                  <PickCard key={doc.key} page="pick-compare" pick={doc} pos={index + 1} />
+                ))}
+              </div>
+            )
+          }
+        }
+        return <PickCard pick={pick} />
       },
       photo: ({ node }: Fields<{ photo: string; caption: string }>) => {
         const src = photoUrl(node.fields.photo, photos)

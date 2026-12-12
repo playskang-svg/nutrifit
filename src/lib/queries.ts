@@ -108,8 +108,22 @@ export async function richTextContext(roots: unknown[]) {
       ? payload.find({ collection: 'affiliate-links', where: { slug: { in: [...refs.links] } }, depth: 0, pagination: false })
       : null,
   ])
+  const pickDocs = picks?.docs ?? []
+  // Comparison cards: other picks for the same nutrient, so a column pick can show up to three.
+  const nutrientIds = [
+    ...new Set(
+      pickDocs
+        .map((doc) => (typeof doc.nutrient === 'object' ? doc.nutrient?.id : doc.nutrient))
+        .filter((id): id is number => typeof id === 'number'),
+    ),
+  ]
+  const siblings = nutrientIds.length
+    ? await payload.find({ collection: 'picks', where: { nutrient: { in: nutrientIds } }, depth: 1, limit: 90 })
+    : null
+  const pickMap = new Map<string, Pick>(pickDocs.map((doc) => [doc.key, doc]))
+  for (const doc of siblings?.docs ?? []) if (!pickMap.has(doc.key)) pickMap.set(doc.key, doc)
   return {
-    picks: new Map<string, Pick>((picks?.docs ?? []).map((doc) => [doc.key, doc])),
+    picks: pickMap,
     nutrients: new Map<string, Nutrient>((nutrients?.docs ?? []).map((doc) => [doc.slug, doc])),
     links: new Map<string, AffiliateLink>((links?.docs ?? []).map((doc) => [doc.slug, doc])),
   }

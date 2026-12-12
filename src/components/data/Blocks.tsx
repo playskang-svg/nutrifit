@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
-import { cardsFor } from '@/lib/data/affiliate'
+import { type AffiliateCard, cardsFor } from '@/lib/data/affiliate'
 import { won } from '@/lib/data/format'
 import { SOURCES, type SourceRef, TRUST_ORGS } from '@/lib/data/sources'
 import { thumbDataUri, type ThumbInput } from '@/lib/data/thumb'
@@ -66,8 +66,8 @@ export function TrustStrip({ compact }: { compact?: boolean }) {
 }
 
 // Coupang Partners cards: product photo, price as of collection date, one tap to the product.
-export function AffiliateCards({ keys, title = '쿠팡에서 많이 찾는 제품', limit = 4, pageType = 'other' }: { keys: string[]; title?: string; limit?: number; pageType?: string }) {
-  const cards = cardsFor(keys, limit)
+export function AffiliateCards({ keys = [], cards: given, title = '쿠팡에서 많이 찾는 제품', limit = 4, pageType = 'other' }: { keys?: string[]; cards?: AffiliateCard[]; title?: string; limit?: number; pageType?: string }) {
+  const cards = given ?? cardsFor(keys, limit)
   if (!cards.length) return null
   return (
     <section aria-label={title} className="d-aff">

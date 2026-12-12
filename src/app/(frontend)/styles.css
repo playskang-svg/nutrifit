@@ -909,6 +909,32 @@ mark.hl {
   color: var(--alert);
 }
 
+/* Price with its collection date, mirroring .d-aff__price on data pages. */
+.pick-card__price {
+  margin-top: var(--s2);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-card__price small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Same-nutrient comparison row in columns: up to three cards side by side. */
+.pick-compare {
+  display: grid;
+  gap: var(--s4);
+  margin-block: var(--s6);
+}
+
+.pick-compare .pick-card {
+  grid-template-columns: 96px minmax(0, 1fr);
+  margin-block: 0;
+}
+
 .pick-card__go,
 .pick-search {
   display: inline-flex;
@@ -1458,6 +1484,16 @@ a[aria-current='page'] > .body-map__area,
     grid-template-columns: 160px minmax(0, 1fr);
     gap: var(--s5);
     padding: var(--s5);
+  }
+
+  .pick-compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pick-compare .pick-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    padding: var(--s4);
   }
 
   .link-card {

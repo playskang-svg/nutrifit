@@ -1,9 +1,10 @@
 import Link from 'next/link'
 
-import { Chips, EmptyData, SourceNote } from '@/components/data/Blocks'
+import { AffiliateCards, Chips, EmptyData, SourceNote } from '@/components/data/Blocks'
 import { Hero, Tiles, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
+import { cardsFor } from '@/lib/data/affiliate'
 import { fmt, ymd } from '@/lib/data/format'
 import { brandPath, productCount, productPath, searchProducts, topBrands } from '@/lib/data/products'
 import { SOURCES } from '@/lib/data/sources'
@@ -13,7 +14,14 @@ import { pageMeta } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-const CONCERNS = concernsJson as { slug: string; name: string; emoji: string }[]
+const CONCERNS = concernsJson as { slug: string; name: string; emoji: string; nutrients: string[] }[]
+
+// One representative product per health concern, so the page leads with buyable cards
+// (price, collection date, Coupang button) instead of the manufacturer brand list.
+const REPRESENTATIVE = CONCERNS.slice(0, 15)
+  .map((c) => cardsFor(c.nutrients, 1)[0])
+  .filter((card, index, all) => card && all.findIndex((other) => other?.url === card.url) === index)
+  .slice(0, 8)
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const term = (await searchParams).q?.trim()
@@ -68,6 +76,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       ) : null}
       <h2 className="d-h2">건강고민으로 찾기</h2>
       <Tiles items={CONCERNS.slice(0, 15).map((c) => ({ label: c.name, href: `/hig/${c.slug}`, emoji: c.emoji }))} />
+      {term ? null : <AffiliateCards cards={REPRESENTATIVE} pageType="products" title="건강고민별 대표 제품" />}
       <h2 className="d-h2">신고 제품이 많은 브랜드</h2>
       {brands.length ? <Chips items={brands.map((b) => ({ label: `${b.name} ${fmt(b.cnt, 0)}`, href: brandPath(b.name) }))} /> : <EmptyData what="브랜드" />}
       <p style={{ marginTop: 16 }}>
