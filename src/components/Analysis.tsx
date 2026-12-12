@@ -6,11 +6,40 @@ import { useEffect, useMemo, useState } from 'react'
 import { judge, kdriForRef, toKeyUnit } from '@/lib/data/score.mjs'
 
 type Declared = { label: string; slug: string | null; key: string | null; amount: number; unit: string; daily: number | null }
-type Prod = { id: string; name: string; company: string | null; risk: boolean; intake: string | null; declared: Declared[] }
+type Prod = { id: string; name: string; company: string | null; risk: boolean; intake: string | null; declared: Declared[]; reason?: string | null; href?: string }
+type AffCard = { name: string; brand: string | null; image: string; price: number | null; at: string | null; url: string; slug: string; kind: string; productId: number | null }
 type Ref = { nameKo: string; unit: string; kdri: unknown[]; interactions: { drug: string; gistKo: string; source: string; url: string }[]; cautions: string[] }
 
 const CONCERNS = ['피로', '눈 건강', '장 건강', '면역', '뼈·관절', '피부', '혈압·혈당', '수면·스트레스', '간 건강', '체중 관리']
 const STATES = ['흡연', '잦은 음주', '규칙적 운동', '채식 위주', '야근·교대근무', '해당 없음']
+const QUICK_QUERIES = ['비타민D', '오메가3', '루테인', '마그네슘', '유산균', '밀크씨슬']
+
+const CONCERN_MAP: Record<string, { slugs: string[]; nutrients: [string, string][] }> = {
+  피로: { slugs: ['fatigue'], nutrients: [['vitamin-b-complex', '비타민B군'], ['red-ginseng', '홍삼'], ['coq10', '코엔자임Q10']] },
+  '눈 건강': { slugs: ['eye'], nutrients: [['lutein', '루테인'], ['astaxanthin', '아스타잔틴'], ['omega-3', '오메가3']] },
+  '장 건강': { slugs: ['gut'], nutrients: [['probiotics', '유산균'], ['prebiotics', '프리바이오틱스'], ['fiber', '식이섬유']] },
+  면역: { slugs: ['immunity'], nutrients: [['vitamin-d', '비타민D'], ['zinc', '아연'], ['vitamin-c', '비타민C']] },
+  '뼈·관절': { slugs: ['bone', 'joint'], nutrients: [['calcium', '칼슘'], ['vitamin-d', '비타민D'], ['msm', 'MSM'], ['boswellia', '보스웰리아']] },
+  피부: { slugs: ['skin'], nutrients: [['collagen', '콜라겐'], ['hyaluronic-acid', '히알루론산'], ['vitamin-c', '비타민C'], ['biotin', '비오틴']] },
+  '혈압·혈당': { slugs: ['blood-pressure', 'blood-sugar'], nutrients: [['omega-3', '오메가3'], ['coq10', '코엔자임Q10'], ['chromium', '크롬']] },
+  '수면·스트레스': { slugs: ['sleep', 'stress'], nutrients: [['magnesium', '마그네슘'], ['vitamin-b-complex', '비타민B군']] },
+  '간 건강': { slugs: ['liver'], nutrients: [['milk-thistle', '밀크씨슬'], ['glutathione', '글루타치온']] },
+  '체중 관리': { slugs: ['body-fat'], nutrients: [['garcinia', '가르시니아'], ['green-tea-extract', '녹차추출물'], ['fiber', '식이섬유']] },
+}
+const STATE_MAP: Record<string, { slugs: string[]; nutrients: [string, string][] }> = {
+  흡연: { slugs: ['antioxidant'], nutrients: [['vitamin-c', '비타민C'], ['vitamin-e', '비타민E'], ['selenium', '셀레늄']] },
+  '잦은 음주': { slugs: ['liver'], nutrients: [['milk-thistle', '밀크씨슬'], ['vitamin-b-complex', '비타민B군']] },
+  '규칙적 운동': { slugs: ['muscle'], nutrients: [['protein', '단백질'], ['magnesium', '마그네슘'], ['vitamin-d', '비타민D']] },
+  '채식 위주': { slugs: ['anemia'], nutrients: [['vitamin-b12', '비타민B12'], ['iron', '철분'], ['omega-3', '오메가3']] },
+  '야근·교대근무': { slugs: ['fatigue', 'sleep'], nutrients: [['vitamin-d', '비타민D'], ['magnesium', '마그네슘'], ['vitamin-b-complex', '비타민B군']] },
+}
+const DEFAULT_NUTRIENTS: [string, string][] = [
+  ['vitamin-d', '비타민D'],
+  ['omega-3', '오메가3'],
+  ['probiotics', '유산균'],
+  ['magnesium', '마그네슘'],
+]
+
 const MEDS: { label: string; words: string[] }[] = [
   { label: '항응고제(와파린 등)', words: ['warfarin', 'anticoagul', '와파린', '항응고'] },
   { label: '혈압약', words: ['antihypertens', 'blood pressure', 'ace inhibitor', '혈압', '이뇨'] },
@@ -40,10 +69,41 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
   const [states, setStates] = useState<string[]>([])
   const [meds, setMeds] = useState<string[]>([])
   const [cart, setCart] = useState<(Prod & { times: number })[]>([])
+  const [query, setQuery] = useState('')
+  const [searching, setSearching] = useState(false)
   const [found, setFound] = useState<Prod[]>([])
+  const [recItems, setRecItems] = useState<Prod[]>([])
+  const [recAff, setRecAff] = useState<AffCard[]>([])
+  const [recDisclosure, setRecDisclosure] = useState('')
+  const [recLoading, setRecLoading] = useState(false)
   const [refs, setRefs] = useState<Record<string, Ref> | null>(null)
   const [saved, setSaved] = useState('')
   const done = step >= STEPS.length
+
+  const recProfile = useMemo(() => {
+    const concernSlugs = new Set<string>()
+    const nutrientMap = new Map<string, string>()
+    if (sex === 'F' && life) {
+      concernSlugs.add('pregnancy')
+      for (const [slug, label] of [['folate', '엽산'], ['iron', '철분'], ['vitamin-d', '비타민D'], ['omega-3', '오메가3']] as const) {
+        nutrientMap.set(slug, label)
+      }
+    }
+    for (const c of concerns) {
+      const m = CONCERN_MAP[c]
+      if (!m) continue
+      m.slugs.forEach((s) => concernSlugs.add(s))
+      m.nutrients.forEach(([slug, label]) => nutrientMap.set(slug, label))
+    }
+    for (const st of states) {
+      const m = STATE_MAP[st]
+      if (!m) continue
+      m.slugs.forEach((s) => concernSlugs.add(s))
+      m.nutrients.forEach(([slug, label]) => nutrientMap.set(slug, label))
+    }
+    const nutrients = nutrientMap.size ? [...nutrientMap.entries()].slice(0, 8) : DEFAULT_NUTRIENTS
+    return { concernSlugs: [...concernSlugs], nutrients }
+  }, [sex, life, concerns, states])
 
   useEffect(() => {
     fetch('/data/refs').then((r) => r.json() as Promise<Record<string, Ref>>).then(setRefs).catch(() => setRefs({}))
@@ -58,6 +118,67 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
       })
       .catch((): void => undefined)
   }, [initialAdd])
+
+  useEffect(() => {
+    if (step < 6) return
+    let alive = true
+    const params = new URLSearchParams({
+      type: 'recommend',
+      sex,
+      age: String(age),
+      concerns: recProfile.concernSlugs.join(','),
+      nutrients: recProfile.nutrients.map(([s]) => s).join(','),
+    })
+    if (sex === 'F' && life) params.set('life', life)
+    setRecLoading(true)
+    fetch(`/data/search?${params.toString()}`)
+      .then((r) => r.json() as Promise<{ items?: Prod[]; affiliate?: AffCard[]; disclosure?: string }>)
+      .then((d) => {
+        if (!alive) return
+        setRecItems(d.items ?? [])
+        setRecAff(d.affiliate ?? [])
+        setRecDisclosure(d.disclosure ?? '')
+      })
+      .catch(() => {
+        if (!alive) return
+        setRecItems([])
+        setRecAff([])
+      })
+      .finally(() => {
+        if (alive) setRecLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [step >= 6, sex, age, life, recProfile])
+
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 2) {
+      setFound([])
+      setSearching(false)
+      return
+    }
+    let alive = true
+    setSearching(true)
+    const t = setTimeout(() => {
+      fetch(`/data/search?type=product&q=${encodeURIComponent(q)}`)
+        .then((r) => r.json() as Promise<{ items?: Prod[] }>)
+        .then((d) => {
+          if (alive) setFound(d.items ?? [])
+        })
+        .catch(() => {
+          if (alive) setFound([])
+        })
+        .finally(() => {
+          if (alive) setSearching(false)
+        })
+    }, 200)
+    return () => {
+      alive = false
+      clearTimeout(t)
+    }
+  }, [query])
 
   const report = useMemo(() => {
     if (!refs) return []
@@ -94,6 +215,9 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
   }, [refs, report, meds])
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+  const addToCart = (p: Prod) => {
+    if (!cart.some((c) => c.id === p.id)) setCart([...cart, { ...p, times: 1 }])
+  }
   const chips = (opts: string[], list: string[], set: (v: string[]) => void) => (
     <div className="d-seg">
       {opts.map((o) => (
@@ -156,25 +280,80 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
               <label>
                 제품명·회사명으로 찾기
                 <input
-                  onChange={async (e) => {
-                    const q = e.target.value.trim()
-                    if (q.length < 2) return setFound([])
-                    const res = await fetch(`/data/search?type=product&q=${encodeURIComponent(q)}`)
-                    setFound(((await res.json()) as { items: Prod[] }).items)
-                  }}
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder="예: 비타민D, 오메가3, 종근당"
                   type="search"
+                  value={query}
                 />
               </label>
-              <ul className="d-list">
-                {found.map((p) => (
-                  <li key={p.id}>
-                    <button className="d-list__btn" onClick={() => !cart.some((c) => c.id === p.id) && setCart([...cart, { ...p, times: 1 }])} type="button">
-                      <b>{p.name}</b> <small>{p.company} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종{p.risk ? ' · ⚠ 위해·회수 이력' : ''}</small>
+              <ul aria-label="빠른 검색어" className="d-chips">
+                {QUICK_QUERIES.map((kw) => (
+                  <li key={kw}>
+                    <button className="d-chipbtn" onClick={() => setQuery(kw)} type="button">
+                      {kw}
                     </button>
                   </li>
                 ))}
               </ul>
+              {query.trim().length >= 2 ? (
+                searching ? (
+                  <p className="d-note">제품을 찾는 중이에요...</p>
+                ) : found.length ? (
+                  <ul className="d-list">
+                    {found.map((p) => {
+                      const added = cart.some((c) => c.id === p.id)
+                      return (
+                        <li key={p.id}>
+                          <button className="d-list__btn" onClick={() => addToCart(p)} type="button">
+                            <b>
+                              {p.name} {added ? '✓' : '+'}
+                            </b>{' '}
+                            <small>
+                              {p.company} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종{p.risk ? ' · ⚠ 위해·회수 이력' : ''}
+                            </small>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : (
+                  <p className="d-note">&ldquo;{query.trim()}&rdquo; 검색 결과가 없어요. 다른 제품명이나 회사명으로 찾아 보세요.</p>
+                )
+              ) : (
+                <div>
+                  <p style={{ margin: '6px 0' }}>
+                    <b>
+                      {concerns.length || states.length || (sex === 'F' && life)
+                        ? '고른 조건 기준 추천 제품 (눌러서 담기)'
+                        : `${sex === 'F' ? '여성' : '남성'} ${age}세 기준 추천 제품 (눌러서 담기)`}
+                    </b>
+                  </p>
+                  {recLoading ? (
+                    <p className="d-note">추천 제품을 불러오는 중이에요...</p>
+                  ) : recItems.length ? (
+                    <ul className="d-list">
+                      {recItems.map((p) => {
+                        const added = cart.some((c) => c.id === p.id)
+                        return (
+                          <li key={p.id}>
+                            <button className="d-list__btn" onClick={() => addToCart(p)} type="button">
+                              <b>
+                                {p.name} {added ? '✓ 담김' : '+ 담기'}
+                              </b>
+                              <small>
+                                {p.company ?? '제조사 정보 없음'} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종
+                                {p.reason ? ` · ${p.reason}` : ''}
+                              </small>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="d-note">추천 목록을 불러오지 못했어요. 위 검색창에서 제품명을 직접 입력해 주세요.</p>
+                  )}
+                </div>
+              )}
               <p>
                 <b>담은 제품 {cart.length}개</b>
               </p>
@@ -203,7 +382,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                   </label>
                 ))
               ) : (
-                <p className="d-note">담은 제품이 없어요. 이전 단계에서 제품을 담아 주세요.</p>
+                <p className="d-note">담은 제품이 없어도 다음 단계에서 조건별 맞춤 추천 성분과 제품을 확인할 수 있어요.</p>
               )}
             </div>
           ) : null}
@@ -259,9 +438,86 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                 </tbody>
               </table>
             </div>
-          ) : (
+          ) : cart.length ? (
             <p className="d-note">함량을 숫자로 읽을 수 있는 성분이 없어요. 다른 제품을 담아 보세요.</p>
+          ) : (
+            <p className="d-note">현재 담은 영양제는 없어요. 고른 조건에 맞는 추천 성분과 제품을 아래에서 먼저 확인해 보세요.</p>
           )}
+          <div className="d-sec">
+            <h2>맞춤 추천 성분</h2>
+            <p className="d-note">
+              {concerns.length || states.length || (sex === 'F' && life)
+                ? `선택한 조건(${[...(sex === 'F' && life ? [life === 'pregnant' ? '임신 중' : '수유 중'] : []), ...concerns, ...states.filter((s) => s !== '해당 없음')].join(', ')})을 바탕으로 참고할 성분이에요.`
+                : '기본적으로 많이 확인하는 핵심 영양 성분이에요.'}
+            </p>
+            <ul className="d-chips">
+              {recProfile.nutrients.map(([slug, label]) => (
+                <li key={slug}>
+                  <Link href={`/nutrients/${slug}`}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+            {meds.length || (sex === 'F' && life) ? (
+              <p className="d-note">복용 중인 약이나 임신·수유 상태를 선택하셨어요. 추천 성분·제품은 참고용이며 복용 전 의사·약사와 상의하세요.</p>
+            ) : null}
+          </div>
+          {recItems.length ? (
+            <div className="d-sec">
+              <h2>식약처 등록 추천 제품</h2>
+              <ul className="d-list">
+                {recItems.slice(0, 6).map((p) => (
+                  <li key={p.id}>
+                    <Link href={p.href ?? `/products/${encodeURIComponent(p.id)}/${encodeURIComponent(p.name)}`}>
+                      <b>{p.name}</b>
+                      <span className="d-list__side">상세 보기 →</span>
+                      <small>
+                        {p.company ?? '제조사 정보 없음'} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종
+                        {p.reason ? ` · ${p.reason}` : ''}
+                      </small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {recAff.length ? (
+            <div className="d-sec">
+              <section aria-label="쿠팡에서 많이 찾는 추천 제품" className="d-aff">
+                <h2>쿠팡에서 많이 찾는 추천 제품</h2>
+                {recDisclosure ? <p className="d-aff__notice">{recDisclosure}</p> : null}
+                <ul>
+                  {recAff.map((card, index) => (
+                    <li key={card.url}>
+                      <a
+                        data-aff={card.slug}
+                        data-aff-page="analysis"
+                        data-aff-pos={index + 1}
+                        data-aff-product={card.productId ?? ''}
+                        href={card.url}
+                        rel="sponsored nofollow noopener"
+                        target="_blank"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
+                        <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
+                        <span className="d-aff__name">{card.name}</span>
+                        {card.price ? (
+                          <span className="d-aff__price">
+                            {card.price.toLocaleString('ko-KR')}원
+                            {card.at ? <small> · {card.at.slice(5).replace('-', '.')} 기준, 변동될 수 있어요</small> : null}
+                          </span>
+                        ) : (
+                          <span className="d-aff__price">가격 확인하기</span>
+                        )}
+                        <span className="d-aff__go">쿠팡에서 보기</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="d-aff__fine">가격·구성은 판매 화면에서 바뀔 수 있습니다. 제품 선택은 위 공공 데이터(기능성·주의사항)를 먼저 확인하세요.</p>
+              </section>
+            </div>
+          ) : null}
           {warnings.length ? (
             <div className="d-sec">
               <h2>복용약과 같이 먹을 때 주의</h2>
