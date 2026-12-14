@@ -89,6 +89,25 @@ export default async function HomePage() {
             </Link>
           ))}
         </nav>
+        <section aria-label="내 영양제 찾기" style={{ display: 'grid', gap: 10, margin: '16px 0 4px' }}>
+          <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)' }}>
+            먹고 있는 영양제가 기준을 넘는지 1분이면 확인돼요. 로그인 없이 무료예요.
+          </p>
+          <div className="d-btns" style={{ margin: 0 }}>
+            <Link className="d-btn" href="/analysis">
+              🧪 내 영양제 찾기·조합 분석
+            </Link>
+            <Link className="d-btn is-gray" href="/nutrients">
+              성분 사전에서 검색
+            </Link>
+            <Link className="d-btn is-gray" href="/health">
+              건강 정보 보기
+            </Link>
+          </div>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+            계산은 내 브라우저에서 · 근거는 식약처 신고 정보와 2025 한국인 영양소 섭취기준(KDRIs)
+          </p>
+        </section>
         <AffiliateCards cards={POPULAR} pageType="home-popular" title="인기 제품" />
         <AffiliateCards cards={CONCERN_CARDS} pageType="home-concern" title="건강고민별 대표 제품" />
         {NUTRIENT_SECTIONS.map((s) => (
