@@ -66,6 +66,17 @@ describe('product detail comparison target', () => {
     expect(compareTargetFor(p)?.slug).toBe('vitamin-b-complex')
   })
 
+  it('follows the first 기능성 원료 for an all-in-one product', () => {
+    const p = product('2030 에너지 올인원', '[밀크씨슬추출물] (1)간 건강에 도움을 줄 수 있음\n[칼슘] (1)뼈와 치아 형성에 필요', [
+      ['calcium', 252],
+      ['magnesium', 94.4],
+      ['vitamin-c', 120],
+      ['vitamin-d', 10],
+      ['zinc', 8],
+    ], '밀크씨슬추출물, 산화마그네슘, 탄산칼슘, 비타민C, 산화아연')
+    expect(compareTargetFor(p)?.slug).toBe('milk-thistle')
+  })
+
   it('links nothing when no compare 화면 has that 성분', () => {
     const p = product('루테인 지아잔틴', '[마리골드꽃추출물] 황반색소밀도 유지', [['lutein', 20]])
     expect(compareTargetFor(p)?.slug).toBe('lutein')

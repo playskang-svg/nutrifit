@@ -276,12 +276,13 @@ export function compareTargetFor(product: ComparePickInput): CompareSpec | null 
     // 여러 성분을 한 표에 놓는 비교(B군 6종)는 그 제품이 실제로 두 가지 이상을 표시했을 때만 의미가 있습니다.
     if (spec.measures.length > 3 && spec.measures.filter((measure) => measure.slugs.some((slug) => ctx.declaredAt.has(slug))).length < 2) continue
     let score = inName ? 100 : 0
+    // 기능성 문구의 첫 원료가 그 제품이 내세우는 핵심입니다(올인원 제품도 "[밀크씨슬] 간 건강"처럼 첫 줄에 대표 성분이 옵니다).
     const claimAt = ctx.claims.findIndex(has)
-    if (claimAt === 0) score += 40
-    else if (claimAt > 0) score += Math.max(6, 30 - claimAt * 6)
+    if (claimAt === 0) score += 75
+    else if (claimAt > 0) score += Math.max(6, 28 - claimAt * 6)
     const declaredAt = Math.min(...slugs.map((slug) => ctx.declaredAt.get(slug) ?? Number.POSITIVE_INFINITY))
-    if (Number.isFinite(declaredAt)) score += declaredAt === 0 ? 45 : Math.max(3, 35 - declaredAt * 5)
-    if (has(ctx.declaredWithAmount)) score += 10
+    if (Number.isFinite(declaredAt)) score += declaredAt === 0 ? 40 : Math.max(3, 30 - declaredAt * 5)
+    if (has(ctx.declaredWithAmount)) score += 8
     if (has(ctx.raw)) score += 3
     if (!best || score > best.score) best = { spec, score }
   }
