@@ -19,6 +19,15 @@ const pick = (o, keys) => {
 const clean = (s) => (s == null ? null : String(s).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').trim())
 export const normName = (s) => String(s ?? '').replace(/\s+/g, '').replace(/[()（）\[\]{}·・,.\-_/]/g, '').toLowerCase()
 
+// 긴 패턴이 이깁니다 — "비타민B12"가 사전 순서상 앞선 "비타민B1"에 먼저 걸려 티아민으로 저장되던 문제를 막습니다.
+const PATTERNS = DICT.flatMap((entry) => entry.patterns.map((pattern) => ({ entry, pattern }))).sort((a, b) => b.pattern.length - a.pattern.length)
+export function dictForLabel(label) {
+  const text = String(label ?? '')
+  if (!text) return null
+  const hit = PATTERNS.find(({ pattern }) => text.includes(pattern))
+  return hit?.entry ?? null
+}
+
 // Label amounts from 기준규격 lines. Seen forms:
 //   "2) 비타민D: 표시량(10 μg/1일 섭취량)의 80~180%"            → per day
 //   "아연 : 8.5mg/500mg (표시량의 80 ~ 150%)"                     → per 500 mg unit, × units per day
@@ -78,15 +87,33 @@ export function parseDeclared(text, intake) {
         basis = 'gram'
       }
     }
-    const entry = DICT.find((d) => d.patterns.some((p) => label.includes(p)))
+    const entry = dictForLabel(label)
     out.push({ label, slug: entry?.slug ?? null, key: entry?.key ?? null, amount, unit, per: denom || null, daily, basis })
   }
   return out
 }
 
+// 기능성·원재료 문장에서 성분을 찾습니다. 긴 이름이 잡은 글자 구간은 짧은 이름이 다시 잡지 않습니다.
+// 그래서 "비타민B12"만 적힌 제품에 vitamin-b1이 같이 들어가지 않습니다(사전 순서 그대로 돌려줍니다).
 export function detectIngredients(...texts) {
   const joined = texts.filter(Boolean).join('\n')
-  return DICT.filter((d) => d.patterns.some((p) => joined.includes(p))).map((d) => d.slug)
+  if (!joined) return []
+  const taken = []
+  const found = new Set()
+  for (const { entry, pattern } of PATTERNS) {
+    let from = 0
+    for (;;) {
+      const at = joined.indexOf(pattern, from)
+      if (at < 0) break
+      const to = at + pattern.length
+      if (!taken.some((span) => at < span.to && to > span.from)) {
+        found.add(entry.slug)
+        taken.push({ from: at, to })
+      }
+      from = at + 1
+    }
+  }
+  return DICT.filter((d) => found.has(d.slug)).map((d) => d.slug)
 }
 
 export function normalizeProduct(o) {
@@ -124,7 +151,7 @@ export function normalizeIngredient(o) {
   const name = pick(o, ['name', 'ingredient', 'RAWMTRL_NM', 'APLC_RAWMTRL_NM', 'PRDCT_NM', '원료명', '인정원료명'])
   const id = pick(o, ['id', 'HF_FNCLTY_MTRAL_RCOGN_NO', 'RCOGN_NO', '인정번호']) ?? (name ? `n-${normName(name)}` : null)
   const functionality = clean(pick(o, ['functionality', 'FNCLTY_CN', 'PRIMARY_FNCLTY', '기능성내용', '기능성 내용']))
-  const entry = name ? (o.nutrient_slug ? { slug: o.nutrient_slug } : DICT.find((d) => d.patterns.some((p) => name.includes(p)))) : null
+  const entry = name ? (o.nutrient_slug ? { slug: o.nutrient_slug } : dictForLabel(name)) : null
   return {
     id,
     name,

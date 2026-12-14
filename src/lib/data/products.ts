@@ -1,4 +1,5 @@
 import { all, first, todayKst } from './db'
+import { nutrientCountWhere, nutrientSlugsIn } from './nutrient-match'
 import { dictForLabel } from './refs'
 
 export type Declared = { label: string; slug: string | null; key: string | null; amount: number; unit: string; per: string | null; daily: number | null; basis: string }
@@ -168,6 +169,14 @@ function resolveDeclared(declared: Declared[]): Declared[] {
   })
 }
 
+// 이 제품이 정말 그 성분을 담았는지(표시 성분은 라벨 기준으로 다시 풀고, 기능성·원재료는 긴 이름 우선으로 읽습니다).
+// 저장된 slugs의 오집계(B12 → B1)를 화면 목록에서 거르기 위해 성분 허브가 이 함수를 씁니다.
+export function productHasNutrient(product: Pick<Product, 'functionality' | 'raw_materials'> & Pick<Product, 'ingredients'>, slugs: string[]): boolean {
+  const want = new Set(slugs)
+  if (product.ingredients.declared.some((row) => row.slug != null && want.has(row.slug))) return true
+  return nutrientSlugsIn(product.functionality, product.raw_materials).some((slug) => want.has(slug))
+}
+
 export async function productsByIds(ids: string[]): Promise<Product[]> {
   if (!ids.length) return []
   const rows = await all<ProductRow & { ingredients: string }>(
@@ -210,11 +219,11 @@ export async function countProductsWithNutrient(slugs: string[]): Promise<number
   const cacheKey = want.join('|')
   const hit = countCache.get(cacheKey)
   if (hit && Date.now() - hit.at < COUNT_TTL) return hit.n
-  const where = want.map(() => 'ingredients LIKE ?').join(' OR ')
+  const where = nutrientCountWhere(want)
   const row = await first<{ n: number }>(
-    `SELECT count(*) AS n FROM products WHERE is_material = 0 AND (publish_at IS NULL OR publish_at <= ?) AND (${where})`,
+    `SELECT count(*) AS n FROM products WHERE is_material = 0 AND (publish_at IS NULL OR publish_at <= ?) AND ${where.sql}`,
     todayKst(),
-    ...want.map((slug) => `%"${slug}"%`),
+    ...where.params,
   )
   const n = row?.n ?? null
   if (n != null) countCache.set(cacheKey, { n, at: Date.now() })

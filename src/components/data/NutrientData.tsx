@@ -8,7 +8,7 @@ import { comparePath, compareSpec, matchSlugsOf, topicParticle } from '@/lib/dat
 import { declaredRowsFor, declaredVerdict, STATUS } from '@/lib/data/declared'
 import { foodTop } from '@/lib/data/foods'
 import { fmt } from '@/lib/data/format'
-import { countProductsWithNutrient, ingredientsForNutrient, nutrientCandidates, productPath, productsByIds } from '@/lib/data/products'
+import { countProductsWithNutrient, ingredientsForNutrient, nutrientCandidates, productHasNutrient, productPath, productsByIds } from '@/lib/data/products'
 import { dictBySlug, kdriAdultTable, kdriFor, kdriLifeRows, nutrientRef } from '@/lib/data/refs'
 import { SOURCES } from '@/lib/data/sources'
 
@@ -31,10 +31,13 @@ export async function NutrientData({ slug }: { slug: string }) {
           return row ? [row] : []
         })
       : ingredientsForNutrient(slug),
-    nutrientCandidates(spec?.lists ?? [`nutrient:${slug}`], 8),
+    nutrientCandidates(spec?.lists ?? [`nutrient:${slug}`], 28),
   ])
   // 제품 수는 이번에 비교 화면을 만드는 10개 성분에서만 셉니다(전체 표 스캔이라 캐시와 함께 최소로).
-  const [products, total] = await Promise.all([productsByIds(candidates.map((row) => row.id)), spec ? countProductsWithNutrient(matchSlugsOf(spec)) : Promise.resolve(null)])
+  const matchSlugs = spec ? matchSlugsOf(spec) : [slug]
+  const [rows, total] = await Promise.all([productsByIds(candidates.map((row) => row.id)), spec ? countProductsWithNutrient(matchSlugs) : Promise.resolve(null)])
+  // 랭킹 목록은 저장된 slugs로 만들어져 있어 B12 제품이 B1 허브에도 올 수 있어요. 원문으로 다시 확인해 거릅니다.
+  const products = rows.filter((product) => productHasNutrient(product, matchSlugs)).slice(0, 8)
   const measures = spec?.measures ?? [{ key: dict?.key ?? null, slugs: [slug] }]
   // 사전(dict)에 없는 성분(비타민B군)도 비교 화면과 제품 목록은 있어야 하므로 spec의 이름을 씁니다.
   const label = dict?.name ?? spec?.label ?? slug
