@@ -219,7 +219,8 @@ const hasFinal = (char: string) => {
   return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
 }
 export const objectParticle = (word: string) => {
-  const last = word.trim().slice(-1)
+  // "비타민B1(티아민)"처럼 괄호로 끝나면 괄호 안 마지막 글자로 판단합니다.
+  const last = word.trim().replace(/[\s)\]}>"'”’]+$/, '').slice(-1)
   if (/^[0-9]$/.test(last)) return hasFinal(DIGIT_KO[Number(last)]) ? '을' : '를'
   return hasFinal(last) ? '을' : '를'
 }
