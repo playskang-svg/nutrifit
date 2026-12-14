@@ -119,13 +119,109 @@ export const COMPARE: CompareSpec[] = [
     lists: ['nutrient:lutein'],
     note: '루테인은 한국인 영양소 섭취기준(KDRIs)에 섭취기준이 없어 권장량 대비 %를 표시하지 않아요. 식약처가 인정한 기능성 문구와 표시 함량만 비교합니다.',
   },
+  {
+    slug: 'probiotics',
+    label: '유산균',
+    headline: '유산균 제품 3개, 같은 기준으로 나란히',
+    lede: '유산균은 한국인 영양소 섭취기준(KDRIs)에 섭취기준이 없어 권장량 대비 %를 표시하지 않아요. 신고 정보에 유산균 수(CFU)를 숫자로 적은 제품 가운데 공개 지표 점수가 높은 3개를 골라, 1일 균 수와 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: null, label: '유산균 수(CFU)', slugs: ['probiotics'] }],
+    lists: ['nutrient:probiotics'],
+    note: '표의 숫자는 제품이 표시한 하루 총 균 수예요. 균주(프로바이오틱스 종류)와 보관 조건이 다르면 같은 균 수라도 의미가 달라지니, 균주명과 섭취 방법을 함께 보세요.',
+  },
+  {
+    slug: 'biotin',
+    label: '비오틴',
+    headline: '비오틴 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 비오틴을 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량(μg·mg), 2025 한국인 영양소 섭취기준 충분섭취량 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'biotin_ug', label: '비오틴', slugs: ['biotin'] }],
+    lists: ['nutrient:biotin'],
+    note: '비오틴은 상한섭취량이 정해지지 않았어요. 다만 하루 수천 μg을 먹으면 갑상선·심장 관련 혈액검사 값이 실제와 다르게 나올 수 있다고 알려져 있어, 검사 전에는 복용 중인 함량을 의료진에게 알리는 게 좋습니다.',
+  },
+  {
+    slug: 'vitamin-b6',
+    label: '비타민B6',
+    headline: '비타민B6 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 비타민B6을 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량, 2025 한국인 영양소 섭취기준 권장·상한 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'vitB6_mg', label: '비타민B6', slugs: ['vitamin-b6'] }],
+    lists: ['nutrient:vitamin-b6'],
+    note: '비타민B6는 성인 상한섭취량이 하루 50mg이에요. 고함량을 오래 먹을 때 손발 저림·따끔거림이 보고돼 고시도 이런 증상이 생기면 섭취를 멈추고 전문가와 상담하도록 정하고 있습니다.',
+  },
+  {
+    slug: 'vitamin-b1',
+    label: '비타민B1',
+    headline: '비타민B1 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 비타민B1을 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량, 2025 한국인 영양소 섭취기준 권장섭취량 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'thiamin_mg', label: '비타민B1', slugs: ['vitamin-b1'] }],
+    lists: ['nutrient:vitamin-b1'],
+    note: '벤포티아민·푸르설티아민 같은 유도체로 적은 제품은 라벨 함량이 티아민으로 환산한 값과 다를 수 있어요. 표에는 제품이 표시한 1일 함량을 그대로 담았습니다.',
+  },
+  {
+    slug: 'selenium',
+    label: '셀레늄',
+    headline: '셀레늄 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 셀레늄을 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량, 2025 한국인 영양소 섭취기준 권장·상한 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'selenium_ug', label: '셀레늄', slugs: ['selenium'] }],
+    lists: ['nutrient:selenium'],
+    note: '셀레늄 상한섭취량은 성인 하루 400μg이에요. 여러 제품을 함께 먹는다면 라벨의 셀레늄·셀렌 표기를 모두 더해 이 선을 넘지 않는지 확인하세요.',
+  },
+  {
+    slug: 'coq10',
+    label: '코엔자임Q10',
+    headline: '코엔자임Q10 제품 3개, 같은 기준으로 나란히',
+    lede: '코엔자임Q10은 섭취기준이 없어 권장량 대비 %를 만들지 않았어요. 신고 정보에 코엔자임Q10을 숫자로 적은 제품 가운데 공개 지표 점수가 높은 3개를 골라, 1일 함량과 원재료, 주의사항, 가격 확인일을 놓았습니다.',
+    measures: [{ key: null, label: '코엔자임Q10', slugs: ['coq10'] }],
+    lists: ['nutrient:coq10'],
+    note: '식약처 고시 기능성은 하루 90~100mg 범위에서 인정돼요. 항응고제나 혈압약을 먹고 있다면 함량을 의사·약사와 먼저 확인하세요.',
+  },
+  {
+    slug: 'milk-thistle',
+    label: '밀크씨슬',
+    headline: '밀크씨슬 제품 3개, 같은 기준으로 나란히',
+    lede: '밀크씨슬은 실리마린으로 표시하는 제품이 많아 표의 성분 이름도 실리마린으로 맞췄어요. 섭취기준이 없어 권장량 대비 %는 표시하지 않고, 1일 실리마린 함량과 원재료, 주의사항, 가격 확인일만 비교합니다.',
+    measures: [{ key: null, label: '실리마린', slugs: ['milk-thistle'] }],
+    lists: ['nutrient:milk-thistle'],
+    note: '고시 기능성은 실리마린 하루 130mg을 기준으로 인정돼요. 추출물로만 적고 실리마린 함량을 숫자로 표시하지 않은 제품은 표에 값이 없어 비교에서 빠집니다.',
+  },
+  {
+    slug: 'red-ginseng',
+    label: '홍삼',
+    headline: '홍삼 제품 3개, 같은 기준으로 나란히',
+    lede: '홍삼은 진세노사이드 Rg1·Rb1·Rg3의 합으로 표시하는 제품이 많아 표의 성분 이름도 그 합으로 맞췄어요. 섭취기준이 없어 권장량 대비 %는 표시하지 않고 1일 함량과 원재료, 주의사항, 가격 확인일을 비교합니다.',
+    measures: [{ key: null, label: '진세노사이드(Rg1+Rb1+Rg3)', slugs: ['red-ginseng'] }],
+    lists: ['nutrient:red-ginseng'],
+    note: '고시는 진세노사이드 합으로 기능성별 하루 섭취량을 정해요. 농축액처럼 진세노사이드 함량을 숫자로 적지 않은 제품은 비교에서 빠지고, 항응고제·당뇨약을 먹는다면 의사와 상의하세요.',
+  },
+  {
+    slug: 'vitamin-a',
+    label: '비타민A',
+    headline: '비타민A 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 비타민A를 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량(μg RAE), 2025 한국인 영양소 섭취기준 권장·상한 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'vitA_ugRAE', label: '비타민A', slugs: ['vitamin-a'] }],
+    lists: ['nutrient:vitamin-a'],
+    note: '상한섭취량(성인 3,000μg RAE)은 레티놀 기준이에요. β-카로틴만 든 제품은 계산이 달라지고, 흡연자는 고용량 β-카로틴 보충제를 피하도록 권고돼요.',
+  },
+  {
+    slug: 'vitamin-e',
+    label: '비타민E',
+    headline: '비타민E 영양제 3개, 같은 기준으로 나란히',
+    lede: '신고 정보에 비타민E를 적은 제품 가운데 공개 지표 점수가 높은 3개를 골랐어요. 1일 함량(mg α-TE), 2025 한국인 영양소 섭취기준 충분섭취량·상한 대비, 원재료, 주의사항, 가격 확인일을 한 화면에 놓았습니다.',
+    measures: [{ key: 'vitE_mgATE', label: '비타민E', slugs: ['vitamin-e'] }],
+    lists: ['nutrient:vitamin-e'],
+    note: '비타민E는 α-TE(알파-토코페롤 환산) 값으로 비교해요. 천연(d-)과 합성(dl-)은 같은 IU라도 mg α-TE가 달라 라벨의 mg α-TE를 보세요. 항응고제를 먹는다면 고함량 전에 의사와 상의하세요.',
+  },
 ]
 
-// 받침에 따라 '을/를'을 골라 문장이 어색해지지 않게 합니다(비타민C를 / 비타민B군을).
+// 끝 글자를 한국어로 읽었을 때의 받침으로 '을/를'을 고릅니다(비타민C를 / 비타민B군을 / 비타민B6을 / 코엔자임Q10을).
+// 숫자로 끝나는 이름은 그 숫자를 읽는 소리(1 일, 6 육, 10 십)로 판단합니다.
+const DIGIT_KO = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구']
+const hasFinal = (char: string) => {
+  const code = char.charCodeAt(0)
+  return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
+}
 export const objectParticle = (word: string) => {
-  const code = word.trim().slice(-1).charCodeAt(0)
-  if (!(code >= 0xac00 && code <= 0xd7a3)) return '를'
-  return (code - 0xac00) % 28 === 0 ? '를' : '을'
+  const last = word.trim().slice(-1)
+  if (/^[0-9]$/.test(last)) return hasFinal(DIGIT_KO[Number(last)]) ? '을' : '를'
+  return hasFinal(last) ? '을' : '를'
 }
 
 export const compareSpec = (slug: string): CompareSpec | null => COMPARE.find((spec) => spec.slug === slug) ?? null
