@@ -224,6 +224,8 @@ export const objectParticle = (word: string) => {
   return hasFinal(last) ? '을' : '를'
 }
 
+export const topicParticle = (word: string) => (objectParticle(word) === '을' ? '은' : '는')
+
 export const compareSpec = (slug: string): CompareSpec | null => COMPARE.find((spec) => spec.slug === slug) ?? null
 
 export const comparePath = (slug: string) => `/nutrients/${slug}/compare`
