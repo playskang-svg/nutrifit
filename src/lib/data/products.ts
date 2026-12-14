@@ -1,4 +1,5 @@
 import { all, first, todayKst } from './db'
+import { dictForLabel } from './refs'
 
 export type Declared = { label: string; slug: string | null; key: string | null; amount: number; unit: string; per: string | null; daily: number | null; basis: string }
 export type ProductRow = {
@@ -37,7 +38,8 @@ export async function getProduct(id: string): Promise<Product | null> {
   if (!row) return null
   let ingredients: Product['ingredients'] = { slugs: [], declared: [] }
   try {
-    ingredients = JSON.parse(row.ingredients ?? '{}')
+    const parsed = JSON.parse(row.ingredients ?? '{}') as Product['ingredients']
+    ingredients = { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? []), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
   } catch {
     /* keep empty */
   }
@@ -151,10 +153,19 @@ export async function productCount() {
 const parseIngredients = (raw: string | null | undefined): Product['ingredients'] => {
   try {
     const parsed = JSON.parse(raw ?? '{}') as Product['ingredients']
-    return { slugs: parsed.slugs ?? [], declared: parsed.declared ?? [], kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
+    return { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? []), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
   } catch {
     return { slugs: [], declared: [] }
   }
+}
+
+// 저장된 slug·key가 라벨과 어긋나는 행을 라벨 기준으로 다시 풀어 줍니다(예: "비타민B12"가 "비타민B1" 패턴에 먼저 걸려
+// 티아민 기준으로 판정됨). 목록·판정이 라벨과 같은 성분 기준을 쓰도록 읽을 때 바로잡습니다.
+function resolveDeclared(declared: Declared[]): Declared[] {
+  return declared.map((row) => {
+    const entry = dictForLabel(row.label)
+    return entry && (entry.slug !== row.slug || entry.key !== row.key) ? { ...row, slug: entry.slug, key: entry.key } : row
+  })
 }
 
 export async function productsByIds(ids: string[]): Promise<Product[]> {

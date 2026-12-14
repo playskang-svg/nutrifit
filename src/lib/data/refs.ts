@@ -37,6 +37,18 @@ export const NUTRIENT_DICT = dict as DictEntry[]
 export const nutrientRef = (key: string | null | undefined): NutrientRef | null => (key ? refs.nutrients[key] ?? null : null)
 export const dictBySlug = (slug: string) => NUTRIENT_DICT.find((d) => d.slug === slug) ?? null
 export const dictByKey = (key: string) => NUTRIENT_DICT.find((d) => d.key === key) ?? null
+// 라벨 문자열에서 성분 사전 항목을 찾습니다. 긴 패턴이 이깁니다 — "비타민B12"가 "비타민B1"에 먼저 걸리지 않도록.
+export const dictForLabel = (label: string | null | undefined) => {
+  const text = String(label ?? '')
+  if (!text) return null
+  let best: { entry: DictEntry; length: number } | null = null
+  for (const entry of NUTRIENT_DICT) {
+    for (const pattern of entry.patterns) {
+      if (text.includes(pattern) && (!best || pattern.length > best.length)) best = { entry, length: pattern.length }
+    }
+  }
+  return best?.entry ?? null
+}
 
 export type Sex = 'M' | 'F'
 export type Life = 'pregnant' | 'lactating' | null

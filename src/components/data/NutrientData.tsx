@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
 import { AffiliateCards, SourceNote } from '@/components/data/Blocks'
+import { BGroupBlock } from '@/components/data/BGroup'
 import { IntakeScale, RankBars } from '@/components/data/Charts'
+import { BG_SLUG, bMemberOf } from '@/lib/data/bgroup'
 import { comparePath, compareSpec, matchSlugsOf } from '@/lib/data/compare'
 import { declaredRowsFor, declaredVerdict, STATUS } from '@/lib/data/declared'
 import { foodTop } from '@/lib/data/foods'
@@ -32,9 +34,11 @@ export async function NutrientData({ slug }: { slug: string }) {
   const male = key ? kdriFor(key, 'M', 35) : null
   const target = female?.RNI ?? female?.AI ?? null
   const efsa = ref?.efsaUl?.find((e) => e.ul != null)
+  const bMember = bMemberOf(slug)
   if (!dict && !ingredients.length && !products.length) return null
   return (
     <div className="d-nutdata">
+      {slug === BG_SLUG ? <BGroupBlock /> : null}
       {adult.length ? (
         <section className="d-card" id="kdri">
           <h2>
@@ -197,6 +201,23 @@ export async function NutrientData({ slug }: { slug: string }) {
                 제품 3개 나란히 비교
               </Link>
             ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {bMember ? (
+        <section className="d-card">
+          <h2>비타민B군 8가지, 한 표로 보기</h2>
+          <p className="d-sec__lead">
+            {bMember.label}은 비타민B군에 들어가는 성분 중 하나예요. B 성분 8가지의 2025 섭취기준과 식약처 고시 기능성을 한 표에 모아 두었으니, B군 제품을 고를 때 함께 보세요.
+          </p>
+          <div className="d-btns">
+            <Link className="d-btn" href={`/nutrients/${BG_SLUG}`}>
+              B군 섭취기준·기능성
+            </Link>
+            <Link className="d-btn is-green" href={comparePath(BG_SLUG)}>
+              B군 제품 3개 비교
+            </Link>
           </div>
         </section>
       ) : null}
