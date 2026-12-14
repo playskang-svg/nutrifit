@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { type AffiliateCard, cardsFor } from '@/lib/data/affiliate'
-import { won } from '@/lib/data/format'
+import { priceView } from '@/lib/data/price'
 import { SOURCES, type SourceRef, TRUST_ORGS } from '@/lib/data/sources'
 import { thumbDataUri, type ThumbInput } from '@/lib/data/thumb'
 import { crumbs, graph } from '@/lib/jsonld'
@@ -82,10 +82,8 @@ export function AffiliateCards({ keys = [], cards: given, title = '쿠팡에서 
               <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
               <span className="d-aff__name">{card.name}</span>
               {card.price ? (
-                <span className="d-aff__price">
-                  {won(card.price)}
-                  {card.at ? <small> · {card.at.slice(5).replace('-', '.')} 기준, 변동될 수 있어요</small> : null}
-                </span>
+                // 5주가 지난 수집 가격은 현재가처럼 보이지 않게 '참고용'으로 낮춥니다.
+                <span className="d-aff__price">{priceView(card.price, card.at).text}</span>
               ) : (
                 <span className="d-aff__price">가격 확인하기</span>
               )}

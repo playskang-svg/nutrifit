@@ -44,7 +44,14 @@ async function chooseProducts(spec: CompareSpec, requested: string[]) {
     if (chosen.length >= 3) break
     if (!chosen.includes(product)) chosen.push(product)
   }
-  return { products: chosen, alternatives: usable.filter((product) => !chosen.includes(product)).slice(0, 6), fromQuery: false }
+  // 같은 이름의 다른 신고 건은 한 번만 보여 줍니다(칩 목록이 겹쳐 보이지 않도록).
+  const names = new Set(chosen.map((product) => product.name))
+  const alternatives = usable.filter((product) => {
+    if (chosen.includes(product) || names.has(product.name)) return false
+    names.add(product.name)
+    return true
+  })
+  return { products: chosen, alternatives: alternatives.slice(0, 6), fromQuery: false }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

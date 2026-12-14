@@ -23,6 +23,8 @@ export async function NutrientData({ slug }: { slug: string }) {
   // 제품 수는 이번에 비교 화면을 만드는 10개 성분에서만 셉니다(전체 표 스캔이라 캐시와 함께 최소로).
   const [products, total] = await Promise.all([productsByIds(candidates.map((row) => row.id)), spec ? countProductsWithNutrient(matchSlugsOf(spec)) : Promise.resolve(null)])
   const measures = spec?.measures ?? [{ key: dict?.key ?? null, slugs: [slug] }]
+  // 사전(dict)에 없는 성분(비타민B군)도 비교 화면과 제품 목록은 있어야 하므로 spec의 이름을 씁니다.
+  const label = dict?.name ?? spec?.label ?? slug
   const adult = key ? kdriAdultTable(key) : []
   const life = key ? kdriLifeRows(key) : []
   const unit = ref?.unit ?? ''
@@ -30,7 +32,7 @@ export async function NutrientData({ slug }: { slug: string }) {
   const male = key ? kdriFor(key, 'M', 35) : null
   const target = female?.RNI ?? female?.AI ?? null
   const efsa = ref?.efsaUl?.find((e) => e.ul != null)
-  if (!dict && !ingredients.length) return null
+  if (!dict && !ingredients.length && !products.length) return null
   return (
     <div className="d-nutdata">
       {adult.length ? (
@@ -160,7 +162,7 @@ export async function NutrientData({ slug }: { slug: string }) {
       {products.length ? (
         <section className="d-card" id="ranking">
           <h2>
-            <em>{dict?.name}</em> 제품 {total ? `— 신고 ${fmt(total, 0)}개 중 ` : '— '}객관 지표 상위 {products.length}개
+            <em>{label}</em> 제품 {total ? `— 신고 ${fmt(total, 0)}개 중 ` : '— '}객관 지표 상위 {products.length}개
           </h2>
           <p className="d-sec__lead">식약처에 신고된 제품 가운데 기능성 원료 수·1일 함량 표기·섭취기준 충족률로 정렬했어요. 위해·회수 이력이 있거나 상한을 넘는 성분이 있는 제품은 빠지고, 같은 점수면 최근 신고 제품이 먼저예요. 인기·판매량·후기 순위가 아닙니다.</p>
           <ol className="d-list">
@@ -200,7 +202,7 @@ export async function NutrientData({ slug }: { slug: string }) {
       ) : null}
 
       <section className="d-card">
-        <AffiliateCards keys={[slug]} pageType="nutrient" title={`${dict?.name ?? ''} 성분이 들어간 쿠팡 제품`} />
+        <AffiliateCards keys={[slug]} pageType="nutrient" title={`${label} 성분이 들어간 쿠팡 제품`} />
       </section>
     </div>
   )
