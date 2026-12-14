@@ -121,6 +121,13 @@ export const COMPARE: CompareSpec[] = [
   },
 ]
 
+// 받침에 따라 '을/를'을 골라 문장이 어색해지지 않게 합니다(비타민C를 / 비타민B군을).
+export const objectParticle = (word: string) => {
+  const code = word.trim().slice(-1).charCodeAt(0)
+  if (!(code >= 0xac00 && code <= 0xd7a3)) return '를'
+  return (code - 0xac00) % 28 === 0 ? '를' : '을'
+}
+
 export const compareSpec = (slug: string): CompareSpec | null => COMPARE.find((spec) => spec.slug === slug) ?? null
 
 export const comparePath = (slug: string) => `/nutrients/${slug}/compare`

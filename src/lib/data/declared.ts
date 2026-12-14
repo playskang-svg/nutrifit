@@ -1,4 +1,5 @@
 import type { Declared, Product } from './products'
+import { splitClaims } from './products'
 import { kdriFor, nutrientRef } from './refs'
 import { judge, toKeyUnit } from './score.mjs'
 
@@ -28,6 +29,21 @@ export function declaredVerdict(declared: Declared | null | undefined) {
   const amount = toKeyUnit(declared.daily, declared.unit, declared.key)
   if (amount == null) return null
   return { f: judge(amount, kdriFor(declared.key, 'F', 35)) as Verdict, m: judge(amount, kdriFor(declared.key, 'M', 35)) as Verdict }
+}
+
+// 기능성 문구를 원료 단위로 묶습니다: splitClaims가 남기는 "[칼슘]" 같은 머리 조각을 다음 문장과 합칩니다.
+export function claimLines(text: string | null | undefined) {
+  const out: string[] = []
+  for (const part of splitClaims(text)) {
+    if (/^\[[^\]]+\]$/.test(part) || !out.length) {
+      out.push(part)
+      continue
+    }
+    const last = out[out.length - 1]
+    if (/^\[[^\]]+\]$/.test(last)) out[out.length - 1] = `${last} ${part}`
+    else out.push(part)
+  }
+  return out
 }
 
 // Every declared row of a product that belongs to one of the measured 성분 (비타민B군처럼 여러 개).

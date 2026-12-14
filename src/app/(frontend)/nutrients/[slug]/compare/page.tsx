@@ -5,11 +5,11 @@ import { notFound } from 'next/navigation'
 import { FaqList } from '@/components/FaqList'
 import { AffiliateCards, DataHead, SourceNote } from '@/components/data/Blocks'
 import { Wide } from '@/components/data/Wide'
-import { comparePath, compareSpec, type CompareSpec } from '@/lib/data/compare'
-import { declaredFor, declaredVerdict, STATUS } from '@/lib/data/declared'
+import { comparePath, compareSpec, objectParticle, type CompareSpec } from '@/lib/data/compare'
+import { claimLines, declaredFor, declaredVerdict, STATUS } from '@/lib/data/declared'
 import { clampText, fmt, ymd } from '@/lib/data/format'
 import { priceView } from '@/lib/data/price'
-import { deeplinkFor, nutrientCandidates, productPath, productsByIds, splitCautions, splitClaims, type Product } from '@/lib/data/products'
+import { deeplinkFor, nutrientCandidates, productPath, productsByIds, splitCautions, type Product } from '@/lib/data/products'
 import { findOne } from '@/lib/queries'
 import { SOURCES } from '@/lib/data/sources'
 import { faqPage } from '@/lib/jsonld'
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!spec) return pageMeta({ title: '성분 비교', description: '', path: '/nutrients' })
   return pageMeta({
     title: `${spec.label} 영양제 비교 — 1일 함량·섭취기준 대비·주의사항`,
-    description: `식약처 신고 정보에 ${spec.label}을(를) 적은 제품 3개를 1일 함량, 2025 한국인 영양소 섭취기준 대비, 원재료, 주의사항, 가격 확인일로 나란히 비교했어요. 로그인 없이 무료로 확인하세요.`,
+    description: `식약처 신고 정보에 ${spec.label}${objectParticle(spec.label)} 적은 제품 3개를 1일 함량, 2025 한국인 영양소 섭취기준 대비, 원재료, 주의사항, 가격 확인일로 나란히 비교했어요. 로그인 없이 무료로 확인하세요.`,
     path: comparePath(spec.slug),
   })
 }
@@ -80,7 +80,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
       const link = await deeplinkFor(`product:${product.id}`)
       const withdrawn = product.ingredients.withdrawn ?? []
       const risky = product.risk_count > 0 || (product.ingredients.blocked?.length ?? 0) > 0 || withdrawn.length > 0
-      return { product, link, risky, price: priceView(link?.price, link?.issuedAt), cautions: splitCautions(product.caution), claims: splitClaims(product.functionality) }
+      return { product, link, risky, price: priceView(link?.price, link?.issuedAt), cautions: splitCautions(product.caution), claims: claimLines(product.functionality) }
     }),
   )
   const trail = [
@@ -91,7 +91,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
   const faq = [
     {
       q: `어떤 제품을 골라 비교했나요?`,
-      a: `식약처 신고 정보에 ${spec.label}을(를) 표시한 제품 가운데 공개 지표(기능성 원료 수·1일 함량 표기·섭취기준 충족률) 점수가 높은 제품을 골랐어요. 가능하면 서로 다른 브랜드로 맞췄고, 인기·판매량·후기 순위가 아닙니다.`,
+      a: `식약처 신고 정보에 ${spec.label}${objectParticle(spec.label)} 표시한 제품 가운데 공개 지표(기능성 원료 수·1일 함량 표기·섭취기준 충족률) 점수가 높은 제품을 골랐어요. 가능하면 서로 다른 브랜드로 맞췄고, 인기·판매량·후기 순위가 아닙니다.`,
     },
     {
       q: '함량이 높은 제품이 더 좋은 건가요?',
@@ -116,7 +116,6 @@ export default async function ComparePage({ params, searchParams }: Props) {
       <DataHead
         ld={[itemList, faqPage(faq)]}
         lede={spec.lede}
-        thumb={{ kind: 'nutrient', title: `${spec.label} 비교`, subtitle: '1일 함량·섭취기준 대비·주의사항', emoji: '⚖️', stats: [{ label: '비교 제품', value: `${details.length}개` }] }}
         title={spec.headline}
         trail={trail}
       />
@@ -208,7 +207,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
                     <>
                       <p className="d-sec__lead" style={{ margin: '0 0 6px' }}>식약처 신고 기능성</p>
                       <ul className="d-claims">
-                        {item.claims.slice(0, 3).map((claim) => (
+                        {item.claims.slice(0, 2).map((claim) => (
                           <li key={claim}>{claim}</li>
                         ))}
                       </ul>
@@ -247,9 +246,11 @@ export default async function ComparePage({ params, searchParams }: Props) {
                       신고 정보
                     </Link>
                   </div>
-                  <p>
-                    <small>{item.risky ? '위해·회수 이력이 있어 구매 링크를 두지 않습니다.' : item.link ? '' : '이 제품에는 아직 제휴 링크가 없어 가격은 판매 화면에서 확인하세요.'}</small>
-                  </p>
+                  {item.risky || !item.link ? (
+                    <p>
+                      <small>{item.risky ? '위해·회수 이력이 있어 구매 링크를 두지 않습니다.' : '이 제품에는 아직 제휴 링크가 없어 가격은 판매 화면에서 확인하세요.'}</small>
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
