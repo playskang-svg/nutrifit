@@ -6,7 +6,7 @@ import { PctBars } from '@/components/data/Charts'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
-import { COMPARE, comparePath, matchSlugsOf } from '@/lib/data/compare'
+import { comparePath, compareTargetFor } from '@/lib/data/compare'
 import { fmt, ymd } from '@/lib/data/format'
 import { extraPhrase } from '@/lib/data/keywords'
 import { brandPath, deeplinkFor, getProduct, productPath, productRanks, productRisks, productSlug, similarProducts, splitCautions, splitClaims, stripWithdrawnClaims, withdrawnNotice } from '@/lib/data/products'
@@ -60,7 +60,8 @@ export default async function ProductDetailPage({ params }: Props) {
     return { d, ref, f: amount != null ? judge(amount, kF) : null, m: amount != null ? judge(amount, kM) : null }
   })
   // 같은 성분 제품을 나란히 볼 수 있는 비교 화면이 있으면 함량 표 아래에 한 줄로 이어 줍니다.
-  const compareTarget = p.ingredients.slugs.length ? (COMPARE.find((spec) => matchSlugsOf(spec).some((slug) => p.ingredients.slugs.includes(slug))) ?? null) : null
+  // 어떤 성분으로 이을지는 제품명·첫 기능성·1일 함량 순으로 고른 대표 성분(compareTargetFor)을 따릅니다.
+  const compareTarget = compareTargetFor(p)
   const path = productPath(p)
   const trail = [{ name: '영양제', path: '/products' }, ...(p.company ? [{ name: p.company, path: brandPath(p.company) }] : []), { name: p.name, path }]
   const thumb = thumbDataUri({ kind: 'product', title: p.name, subtitle: p.company ?? '', emoji: '💊', stats: [{ label: '기능성', value: `${claims.length}가지` }, { label: '함량 표기', value: `${declared.length}종` }, { label: '위해 이력', value: risky ? '있음' : '없음' }] }, 600, 600)

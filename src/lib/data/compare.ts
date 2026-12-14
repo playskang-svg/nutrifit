@@ -1,6 +1,8 @@
-// 성분 허브의 제품 비교 화면은 이 10개 성분에 먼저 만듭니다(검색 수요와 신고 제품 수가 큰 순서).
-// measures: 제품 신고서(기준규격)의 표시 성분을 어떤 이름·단위로 비교할지. 섭취기준(KDRIs)이 없는 성분은
+// 성분 허브의 제품 비교 화면은 이 10개 성분에 먼저 만듭니다(검색 수요와 신고 제품 수가 큰 순서).// measures: 제품 신고서(기준규격)의 표시 성분을 어떤 이름·단위로 비교할지. 섭취기준(KDRIs)이 없는 성분은
 // key를 비워 두고 표시 함량만 비교합니다(권장량 대비 %를 만들어 내지 않기 위해서).
+import { claimLines } from './declared'
+import { nutrientSlugsIn } from './nutrient-match'
+
 export type Measure = {
   // refs.json(KDRIs 2025) 키. 이 값이 있을 때만 권장량·상한 대비 판정을 붙입니다.
   key: string | null
@@ -233,3 +235,55 @@ export const comparePath = (slug: string) => `/nutrients/${slug}/compare`
 
 // 한 성분을 비교할 때 제품 신고서에서 찾을 표시 성분 slug 목록.
 export const matchSlugsOf = (spec: CompareSpec) => [...new Set(spec.measures.flatMap((measure) => measure.slugs))]
+
+export type ComparePickInput = {
+  name: string
+  functionality: string | null
+  raw_materials: string | null
+  ingredients: { declared: { slug: string | null; key: string | null; daily: number | null }[] }
+}
+
+// 사전에 없는 시장 통용 이름. 제품명으로 대표 성분을 알아볼 때만 씁니다.
+const NAME_ALIASES: Record<string, string[]> = { coq10: ['코큐텐'], 'omega-3': ['알티지'], collagen: ['저분자콜라겐'] }
+const aliasIn = (slug: string, text: string) => (NAME_ALIASES[slug] ?? []).some((alias) => text.includes(alias))
+
+const pickContext = (product: ComparePickInput) => ({
+  name: new Set(nutrientSlugsIn(product.name)),
+  claims: claimLines(product.functionality).map((line) => new Set(nutrientSlugsIn(line))),
+  declaredAt: new Map(
+    product.ingredients.declared.reduce<[string, number][]>((acc, row, index) => {
+      if (row.slug && !acc.some(([slug]) => slug === row.slug)) acc.push([row.slug, index])
+      return acc
+    }, []),
+  ),
+  declaredWithAmount: new Set(product.ingredients.declared.filter((row) => row.slug != null && row.daily != null).map((row) => row.slug as string)),
+  raw: new Set(nutrientSlugsIn(product.raw_materials)),
+})
+
+// 제품 상세의 "같은 성분 제품 비교" 대상은 그 제품의 대표 성분으로 고릅니다.
+// 제품명 > 첫 기능성 문구 > 1일 함량이 적힌 표시 성분 순으로 무게를 두어, 코엔자임Q10 제품이 부원료인 비타민C 비교로
+// 가던 문제를 막습니다. 어느 신호에도 안 걸리는 법칙(예: 종합비타민)만 표시 성분 순서대로 남습니다.
+export function compareTargetFor(product: ComparePickInput): CompareSpec | null {
+  const ctx = pickContext(product)
+  let best: { spec: CompareSpec; score: number } | null = null
+  for (const spec of COMPARE) {
+    const slugs = matchSlugsOf(spec)
+    const has = (set: Set<string>) => slugs.some((slug) => set.has(slug))
+    const inName = slugs.some((slug) => ctx.name.has(slug) || aliasIn(slug, product.name))
+    // 비교를 이어 줄 근거는 제품명·표시 성분·원재료입니다. 기능성 문구만 스치는 언급("엽산 대사" 같은)은 근거로 쓰지 않습니다.
+    const declaredHit = slugs.some((slug) => ctx.declaredAt.has(slug))
+    if (!inName && !declaredHit && !has(ctx.raw)) continue
+    // 여러 성분을 한 표에 놓는 비교(B군 6종)는 그 제품이 실제로 두 가지 이상을 표시했을 때만 의미가 있습니다.
+    if (spec.measures.length > 3 && spec.measures.filter((measure) => measure.slugs.some((slug) => ctx.declaredAt.has(slug))).length < 2) continue
+    let score = inName ? 100 : 0
+    const claimAt = ctx.claims.findIndex(has)
+    if (claimAt === 0) score += 40
+    else if (claimAt > 0) score += Math.max(6, 30 - claimAt * 6)
+    const declaredAt = Math.min(...slugs.map((slug) => ctx.declaredAt.get(slug) ?? Number.POSITIVE_INFINITY))
+    if (Number.isFinite(declaredAt)) score += declaredAt === 0 ? 45 : Math.max(3, 35 - declaredAt * 5)
+    if (has(ctx.declaredWithAmount)) score += 10
+    if (has(ctx.raw)) score += 3
+    if (!best || score > best.score) best = { spec, score }
+  }
+  return best?.spec ?? null
+}
