@@ -69,6 +69,41 @@ export async function findOne<T extends 'nutrients' | 'hubs' | 'categories' | 'p
 export const getHub = (kind: Hub['kind'], slug: string) =>
   findOne('hubs', { and: [{ kind: { equals: kind } }, { slug: { equals: slug } }] }, 1) as Promise<Hub | null>
 
+// Posts are filed under nutrient hubs; the article links back to those 성분 pages (증상→성분→제품 동선).
+export async function nutrientHubsOfPost(slug: string): Promise<string[]> {
+  const payload = await getClient()
+  const { docs } = await payload.find({ collection: 'posts', where: live({ slug: { equals: slug } }), limit: 1, depth: 0, select: { hubs: true } })
+  const hubs = docs[0]?.hubs ?? []
+  return [...new Set(hubs.filter((hub) => hub.kind === 'nutrient' && hub.slug).map((hub) => hub.slug))]
+}
+
+// The nutrient hubs an area's symptom posts are filed under, most often used first (증상 부위 → 성분).
+export async function nutrientHubsOfArea(area: string, limit = 6): Promise<{ slug: string; count: number }[]> {
+  const payload = await getClient()
+  const { docs } = await payload.find({
+    collection: 'posts',
+    where: live({ and: [{ area: { equals: area } }, { 'category.slug': { equals: 'symptom' } }] }),
+    limit: 200,
+    depth: 0,
+    pagination: false,
+    select: { hubs: true },
+  })
+  const counts = new Map<string, number>()
+  for (const post of docs) for (const hub of post.hubs ?? []) if (hub.kind === 'nutrient' && hub.slug) counts.set(hub.slug, (counts.get(hub.slug) ?? 0) + 1)
+  return [...counts.entries()]
+    .map(([slug, count]) => ({ slug, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+}
+
+// 성분 허브 이름은 CMS가 정본, 사전(dict)은 제품 표시 성분 매칭용.
+export async function nutrientNames(slugs: string[]): Promise<Map<string, string>> {
+  if (!slugs.length) return new Map()
+  const payload = await getClient()
+  const { docs } = await payload.find({ collection: 'nutrients', where: { slug: { in: slugs } }, limit: 50, depth: 0, pagination: false, select: { name: true, slug: true } })
+  return new Map(docs.map((doc) => [doc.slug, doc.name]))
+}
+
 // Collects what the body blocks point at, so a page loads only those picks, links and nutrients.
 export function blockRefs(roots: unknown[]) {
   const refs = { picks: new Set<string>(), links: new Set<string>(), nutrients: new Set<string>() }

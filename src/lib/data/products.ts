@@ -147,6 +147,69 @@ export async function productCount() {
   return first<{ n: number; c: number }>('SELECT count(*) AS n, sum(is_material = 0) AS c FROM products')
 }
 
+// Full rows for a handful of ids (성분 허브 목록·비교 화면). One query instead of one per product.
+const parseIngredients = (raw: string | null | undefined): Product['ingredients'] => {
+  try {
+    const parsed = JSON.parse(raw ?? '{}') as Product['ingredients']
+    return { slugs: parsed.slugs ?? [], declared: parsed.declared ?? [], kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
+  } catch {
+    return { slugs: [], declared: [] }
+  }
+}
+
+export async function productsByIds(ids: string[]): Promise<Product[]> {
+  if (!ids.length) return []
+  const rows = await all<ProductRow & { ingredients: string }>(
+    `SELECT * FROM products WHERE id IN (${ids.map(() => '?').join(',')}) AND (publish_at IS NULL OR publish_at <= ?)`,
+    ...ids,
+    todayKst(),
+  )
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  // Caller order (ranking order) is kept; ids that are missing or not yet published drop out.
+  return ids.flatMap((id) => {
+    const row = byId.get(id)
+    return row ? [{ ...row, ingredients: parseIngredients(row.ingredients) }] : []
+  })
+}
+
+// Ranking rows of several lists merged (비타민B군처럼 한 목록이 없는 성분). First list wins on duplicates.
+export async function nutrientCandidates(lists: string[], limit = 24): Promise<RankItem[]> {
+  const out: RankItem[] = []
+  const seen = new Set<string>()
+  for (const list of lists) {
+    if (out.length >= limit) break
+    for (const row of await rankingList(list, limit)) {
+      if (seen.has(row.id)) continue
+      seen.add(row.id)
+      out.push(row)
+      if (out.length >= limit) break
+    }
+  }
+  return out
+}
+
+// How many notified products carry this ingredient as a declared 성분. Counted straight from the JSON,
+// cached per Worker isolate because it reads the whole 47k-row table.
+const COUNT_TTL = 12 * 3600_000
+const countCache = new Map<string, { n: number | null; at: number }>()
+
+export async function countProductsWithNutrient(slugs: string[]): Promise<number | null> {
+  const want = [...new Set(slugs.filter(Boolean))]
+  if (!want.length) return null
+  const cacheKey = want.join('|')
+  const hit = countCache.get(cacheKey)
+  if (hit && Date.now() - hit.at < COUNT_TTL) return hit.n
+  const where = want.map(() => 'ingredients LIKE ?').join(' OR ')
+  const row = await first<{ n: number }>(
+    `SELECT count(*) AS n FROM products WHERE is_material = 0 AND (publish_at IS NULL OR publish_at <= ?) AND (${where})`,
+    todayKst(),
+    ...want.map((slug) => `%"${slug}"%`),
+  )
+  const n = row?.n ?? null
+  if (n != null) countCache.set(cacheKey, { n, at: Date.now() })
+  return n
+}
+
 // 기능성 text arrives as one block with ①②, "-", "*" bullets; split for display.
 export function splitClaims(text: string | null | undefined) {
   if (!text) return []

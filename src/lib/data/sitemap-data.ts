@@ -3,6 +3,8 @@ import exercisesJson from '@/data/gen/exercises.json'
 import { SITE_URL } from '@/lib/payload'
 import { sitemapXml, type SitemapEntry } from '@/lib/sitemap'
 
+import { COMPARE, comparePath } from './compare'
+
 import { all, first, todayKst } from './db'
 import { foodPath } from './foods'
 import { brandPath, productPath } from './products'
@@ -33,6 +35,7 @@ export async function dataSitemapFile(file: string): Promise<string | null> {
     const lists = await all<{ list: string }>('SELECT DISTINCT list FROM rankings')
     entries = [
       ...STATIC.map((p) => ({ loc: abs(p) })),
+      ...COMPARE.map((spec) => ({ loc: abs(comparePath(spec.slug)) })),
       ...(concernsJson as { slug: string }[]).map((c) => ({ loc: abs(`/hig/${c.slug}`) })),
       ...lists.map((l) => ({ loc: abs(listPath(l.list)) })),
       ...(exercisesJson as { items: { slug: string }[] }).items.map((e) => ({ loc: abs(`/workout/${e.slug}`) })),

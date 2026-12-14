@@ -6,6 +6,7 @@ import { PctBars } from '@/components/data/Charts'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
+import { COMPARE, comparePath, matchSlugsOf } from '@/lib/data/compare'
 import { fmt, ymd } from '@/lib/data/format'
 import { extraPhrase } from '@/lib/data/keywords'
 import { brandPath, deeplinkFor, getProduct, productPath, productRanks, productRisks, productSlug, similarProducts, splitCautions, splitClaims, stripWithdrawnClaims, withdrawnNotice } from '@/lib/data/products'
@@ -58,6 +59,8 @@ export default async function ProductDetailPage({ params }: Props) {
     const amount = d.key ? toKeyUnit(d.daily, d.unit, d.key) : null
     return { d, ref, f: amount != null ? judge(amount, kF) : null, m: amount != null ? judge(amount, kM) : null }
   })
+  // 같은 성분 제품을 나란히 볼 수 있는 비교 화면이 있으면 함량 표 아래에 한 줄로 이어 줍니다.
+  const compareTarget = p.ingredients.slugs.length ? (COMPARE.find((spec) => matchSlugsOf(spec).some((slug) => p.ingredients.slugs.includes(slug))) ?? null) : null
   const path = productPath(p)
   const trail = [{ name: '영양제', path: '/products' }, ...(p.company ? [{ name: p.company, path: brandPath(p.company) }] : []), { name: p.name, path }]
   const thumb = thumbDataUri({ kind: 'product', title: p.name, subtitle: p.company ?? '', emoji: '💊', stats: [{ label: '기능성', value: `${claims.length}가지` }, { label: '함량 표기', value: `${declared.length}종` }, { label: '위해 이력', value: risky ? '있음' : '없음' }] }, 600, 600)
@@ -196,6 +199,13 @@ export default async function ProductDetailPage({ params }: Props) {
                 </table>
               </div>
               <PctBars refLabel="성인 여성 권장량" rows={rows.filter((r) => r.f?.pct != null).map((r) => ({ label: r.d.label, value: r.d.daily, unit: r.d.unit, pct: r.f!.pct }))} />
+              {compareTarget ? (
+                <p style={{ marginTop: 14 }}>
+                  <Link className="d-pill" href={comparePath(compareTarget.slug)}>
+                    같은 성분 제품 3개 나란히 비교 ({compareTarget.label}) →
+                  </Link>
+                </p>
+              ) : null}
             </>
           ) : (
             <p className="d-note">이 제품은 신고 정보에서 1일 함량을 숫자로 읽을 수 있는 성분이 없어요. 아래 기준규격 원문을 확인하세요.</p>

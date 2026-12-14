@@ -5,6 +5,7 @@ import { AffiliateCards, DataHead, SourceNote } from '@/components/data/Blocks'
 import { RankBars } from '@/components/data/Charts'
 import { Wide } from '@/components/data/Wide'
 import concernsJson from '@/data/concerns.json'
+import { comparePath, compareSpec } from '@/lib/data/compare'
 import { foodTop } from '@/lib/data/foods'
 import { year } from '@/lib/data/format'
 import { extraPhrase } from '@/lib/data/keywords'
@@ -38,6 +39,8 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
   const [ingredients, removed, ranks, foods] = await Promise.all([ingredientsMatching(c.match, 12), deletedMatching(c.match), rankingList(`concern:${c.slug}`, 10), c.keys[0] ? foodTop(c.keys[0], 10) : []])
   const field = FOOD_FIELDS.find((f) => f.key === c.keys[0])
   const nutrientNames = c.nutrients.map((s) => dictBySlug(s)?.name ?? s)
+  // 제품 비교 화면이 있는 성분만 링크합니다(고민 → 성분 → 제품 3개 비교).
+  const comparable = c.nutrients.filter((slug) => compareSpec(slug))
   const faq = [
     {
       q: `${c.name}에 좋은 성분은 무엇인가요?`,
@@ -78,6 +81,17 @@ export default async function HigDetail({ params }: { params: Promise<{ slug: st
               </li>
             ))}
           </ul>
+          {comparable.length ? (
+            <p style={{ marginTop: 12 }}>
+              <small>제품을 같은 기준으로 나란히: </small>
+              {comparable.map((s, index) => (
+                <span key={s}>
+                  {index ? ' · ' : ''}
+                  <Link href={comparePath(s)}>{dictBySlug(s)?.name ?? s} 비교</Link>
+                </span>
+              ))}
+            </p>
+          ) : null}
         </div>
         <div className="d-sec">
           <h2>식약처가 인정한 {c.name} 기능성 원료는?</h2>
