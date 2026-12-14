@@ -1419,6 +1419,12 @@ a[aria-current='page'] > .body-map__area,
   font-size: var(--t-small);
 }
 
+.post__basis {
+  margin: calc(-1 * var(--s3)) 0 var(--s5);
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
 .post__hero {
   width: 100%;
   border-radius: var(--radius);

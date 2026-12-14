@@ -10,6 +10,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { MobileToc } from '@/components/MobileToc'
 import { PostList } from '@/components/PostList'
 import { RichText } from '@/components/RichText'
+import { SourceBasis } from '@/components/SourceBasis'
 import { SummaryBox } from '@/components/SummaryBox'
 import { VerdictBox } from '@/components/VerdictBox'
 import { wide } from '@/lib/images'
@@ -76,6 +77,7 @@ export default async function PostPage({ params }: Props) {
               image: post.ogImage || ogPath(post.slug),
               publishedAt: post.publishedAt,
               modifiedAt: post.updatedAtDisplay ?? post.updatedAt,
+              sources: post.sources,
             },
             `${SITE_URL}${path}`,
           ),
@@ -90,6 +92,7 @@ export default async function PostPage({ params }: Props) {
           <p className="post__date">
             <time dateTime={post.publishedAt}>{formatDate(post.updatedAtDisplay ?? post.publishedAt)}</time>
           </p>
+          {symptom ? <SourceBasis sources={post.sources ?? []} /> : null}
           {symptom ? (
             <BodyMap active={post.area ?? undefined} list={false} />
           ) : photo ? (

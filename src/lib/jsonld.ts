@@ -23,6 +23,7 @@ export const blogPosting = (
     image: string
     publishedAt: string
     modifiedAt: string
+    sources?: { label: string; url: string; publisher?: string | null }[] | null
   },
   url: string,
 ) => ({
@@ -36,6 +37,10 @@ export const blogPosting = (
   inLanguage: 'ko-KR',
   author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
   publisher,
+  // The post's own reference list, so search and AI answers can see what it rests on.
+  ...(post.sources?.length
+    ? { citation: post.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.url, ...(s.publisher ? { publisher: { '@type': 'Organization', name: s.publisher } } : {}) })) }
+    : {}),
 })
 
 export const breadcrumb = (items: Link[]) => ({
