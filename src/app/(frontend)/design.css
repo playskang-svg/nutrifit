@@ -2146,3 +2146,43 @@ body {
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* Ranking / nutrient top cards: rank badge over the product photo. */
+.d-aff ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d-rankcard {
+  position: relative;
+}
+.d-rankcard__no {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+@media (max-width: 820px) {
+  .d-aff ol {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .d-aff ol {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}

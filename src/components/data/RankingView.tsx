@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { SourceNote } from '@/components/data/Blocks'
 import { Hero, Tabs, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
+import { imageForName } from '@/lib/data/affiliate'
 import { productPath, type RankItem } from '@/lib/data/products'
 import { listLabel, listPath, RANK_CRITERIA, RANK_TABS } from '@/lib/data/ranking'
 import { SOURCES } from '@/lib/data/sources'
@@ -41,22 +42,29 @@ export function RankingView({ list, items, subLists, activeTab }: { list: string
         </h2>
         <p className="d-note">정렬 기준: 식약처 인정 기능성 원료 수, 1일 함량 표기 성분 수, 성인 섭취기준 충족률(최대 100%). 위해·회수 이력이나 상한 초과 성분이 있으면 제외하고, 같은 점수면 최근 신고 제품이 먼저예요. 인기·판매량·후기 순위가 아니에요.</p>
         {items.length ? (
-          <ol className="d-list">
-            {items.map((it) => (
-              <li key={it.id}>
-                <Link href={productPath(it)}>
-                  <b>
-                    <span className="d-rank__no" style={{ display: 'inline-grid', marginRight: 10 }}>
-                      {it.rank}
-                    </span>
-                    {it.name}
-                  </b>
-                  <span className="d-list__side">{it.company}</span>
-                  <small>{it.reason}</small>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <div className="d-aff">
+            <ol>
+              {items.map((it) => {
+                const image = imageForName(it.name)
+                return (
+                  <li className="d-aff__item d-rankcard" key={it.id}>
+                    <Link className="d-aff__link" href={productPath(it)}>
+                      <span className="d-rankcard__no">{it.rank}</span>
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img alt={it.name} height={240} loading="lazy" src={image} width={240} />
+                      ) : (
+                        <span aria-hidden="true" className="d-search__noimg">💊</span>
+                      )}
+                      <span className="d-aff__brand">{it.brand || it.company || ''}</span>
+                      <span className="d-aff__name">{it.name}</span>
+                      <span className="d-search__meta">{it.reason}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
         ) : (
           <p className="d-empty">이 기준에 맞는 제품이 아직 없어요.</p>
         )}
