@@ -8,6 +8,7 @@ import { comparePath, compareSpec, matchSlugsOf, topicParticle } from '@/lib/dat
 import { declaredRowsFor, declaredVerdict, STATUS } from '@/lib/data/declared'
 import { foodTop } from '@/lib/data/foods'
 import { fmt } from '@/lib/data/format'
+import { imageForName } from '@/lib/data/affiliate'
 import { countProductsWithNutrient, ingredientsForNutrient, nutrientCandidates, productHasNutrient, productPath, productsByIds } from '@/lib/data/products'
 import { dictBySlug, kdriAdultTable, kdriFor, kdriLifeRows, nutrientRef } from '@/lib/data/refs'
 import { SOURCES } from '@/lib/data/sources'
@@ -182,29 +183,37 @@ export async function NutrientData({ slug }: { slug: string }) {
             <em>{label}</em> 제품 {total ? `— 신고 ${fmt(total, 0)}개 중 ` : '— '}객관 지표 상위 {products.length}개
           </h2>
           <p className="d-sec__lead">식약처에 신고된 제품 가운데 기능성 원료 수·1일 함량 표기·섭취기준 충족률로 정렬했어요. 위해·회수 이력이 있거나 상한을 넘는 성분이 있는 제품은 빠지고, 같은 점수면 최근 신고 제품이 먼저예요. 인기·판매량·후기 순위가 아닙니다.</p>
-          <ol className="d-list">
-            {products.map((product, index) => {
-              const rows = declaredRowsFor(product, measures, 2)
-              return (
-                <li key={product.id}>
-                  <Link href={productPath(product)}>
-                    <b>
-                      {index + 1}. {product.name}
-                    </b>
-                    <span className="d-list__side">{product.company}</span>
-                    <small>
-                      {rows.length
-                        ? rows.map((d) => {
-                            const verdict = declaredVerdict(d)
-                            return `${d.label} ${fmt(d.daily)}${d.unit ?? ''}${verdict ? ` (${STATUS[verdict.f.status].label}${verdict.f.pct != null ? ` ${fmt(verdict.f.pct, 0)}%` : ''})` : ''}`
-                          }).join(' · ')
-                        : '1일 함량을 숫자로 읽을 수 없는 제품'}
-                    </small>
-                  </Link>
-                </li>
-              )
-            })}
-          </ol>
+          <div className="d-aff">
+            <ol>
+              {products.map((product, index) => {
+                const rows = declaredRowsFor(product, measures, 2)
+                const image = imageForName(product.name)
+                return (
+                  <li className="d-aff__item d-rankcard" key={product.id}>
+                    <Link className="d-aff__link" href={productPath(product)}>
+                      <span className="d-rankcard__no">{index + 1}</span>
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img alt={product.name} height={240} loading="lazy" src={image} width={240} />
+                      ) : (
+                        <span aria-hidden="true" className="d-search__noimg">💊</span>
+                      )}
+                      <span className="d-aff__brand">{product.brand || product.company || ''}</span>
+                      <span className="d-aff__name">{product.name}</span>
+                      <span className="d-search__meta">
+                        {rows.length
+                          ? rows.map((d) => {
+                              const verdict = declaredVerdict(d)
+                              return `${d.label} ${fmt(d.daily)}${d.unit ?? ''}${verdict ? ` (${STATUS[verdict.f.status].label}${verdict.f.pct != null ? ` ${fmt(verdict.f.pct, 0)}%` : ''})` : ''}`
+                            }).join(' · ')
+                          : '1일 함량을 숫자로 읽을 수 없는 제품'}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
           <div className="d-btns">
             <Link className="d-btn" href={`/ranking/nutrient/${slug}`}>
               전체 순위 보기
