@@ -29,8 +29,10 @@ async function notifyOperator(topic: string, title: string, body: string) {
     }
     const mail = mod.cloudflareEnv?.QNA_MAIL
     if (!mail) return
-    // @ts-expect-error cloudflare:email is provided by the Workers runtime
-    const { EmailMessage } = await import('cloudflare:email')
+    const emailSpec = 'cloudflare:' + 'email'
+    const { EmailMessage } = (await import(/* webpackIgnore: true */ emailSpec)) as {
+      EmailMessage: new (from: string, to: string, raw: string) => unknown
+    }
     const from = 'qna@nutrifit.kr'
     const to = 'playskang@gmail.com'
     const subject = `[뉴트리핏 질문] (${topic}) ${title}`
