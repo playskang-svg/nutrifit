@@ -47,17 +47,40 @@ export async function getProduct(id: string): Promise<Product | null> {
   return { ...row, ingredients: { slugs: ingredients.slugs ?? [], declared: ingredients.declared ?? [], kfcdb: ingredients.kfcdb, blocked: ingredients.blocked, withdrawn: ingredients.withdrawn } }
 }
 
+const STOP_WORDS = new Set(['영양제', '건강기능식품', '대용량', '1+1', '정품'])
+// Words of a shop product name that can match the 식약처 신고 이름: the part before the first comma
+// ("…, 60정" / "…, 1개" are pack sizes), split on spaces, without bare pack-size tokens.
+export function searchTokens(q: string): string[] {
+  const head = q.split(',')[0] ?? ''
+  return head
+    .replace(/[%_()\[\]]/g, ' ')
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t) && !/^\d+(정|캡슐|포|개|g|mg|ml|병|박스|입|일분|개월분?)?$/i.test(t))
+}
+
+const SEARCH_WHERE = 'is_material = 0 AND (publish_at IS NULL OR publish_at <= ?)'
+const sortByTerm = (rows: ListProduct[], term: string) =>
+  rows.sort((a, b) => Number(b.name.startsWith(term)) - Number(a.name.startsWith(term)) || a.name.length - b.name.length)
+
 // No ORDER BY in SQL: D1 stops scanning once LIMIT rows match, which keeps rows-read low on a 47k table.
 export async function searchProducts(q: string, limit = 40) {
   const term = q.trim().replace(/[%_]/g, '')
   if (!term) return []
-  const rows = await all<ListProduct>(
-    `SELECT ${LIST} FROM products WHERE (name LIKE ?1 OR company LIKE ?1) AND is_material = 0 AND (publish_at IS NULL OR publish_at <= ?2) LIMIT ?3`,
-    `%${term}%`,
-    todayKst(),
-    limit,
-  )
-  return rows.sort((a, b) => Number(b.name.startsWith(term)) - Number(a.name.startsWith(term)) || a.name.length - b.name.length)
+  const rows = await all<ListProduct>(`SELECT ${LIST} FROM products WHERE (name LIKE ?1 OR company LIKE ?1) AND ${SEARCH_WHERE.replace('?', '?2')} LIMIT ?3`, `%${term}%`, todayKst(), limit)
+  if (rows.length) return sortByTerm(rows, term)
+  // Fallback for shop names such as "종근당건강 프로메가 오메가3 트리플, 60정": every word must appear in the
+  // name (spaces ignored) or the company. If nothing matches, drop up to two words from the end
+  // (at most three extra scans), keeping at least one word.
+  const tokens = searchTokens(term)
+  for (let n = tokens.length; n >= Math.max(1, tokens.length - 2); n--) {
+    const words = tokens.slice(0, n)
+    const where = words.map(() => "(REPLACE(name, ' ', '') LIKE ? OR company LIKE ?)").join(' AND ')
+    const args = words.flatMap((w) => [`%${w.replace(/\s+/g, '')}%`, `%${w}%`])
+    const found = await all<ListProduct>(`SELECT ${LIST} FROM products WHERE ${where} AND ${SEARCH_WHERE} LIMIT ?`, ...args, todayKst(), limit)
+    if (found.length) return sortByTerm(found, words.find((w) => found.some((r) => r.name.includes(w))) ?? term)
+  }
+  return []
 }
 
 export async function productsByCompany(company: string, limit = 60) {
