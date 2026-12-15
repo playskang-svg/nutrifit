@@ -36,7 +36,7 @@ export const MENU_TREE: MenuNode[] = [
       { label: '자주 먹는 인기 음식 Top10', href: '/foods/top10' },
       { label: '음식 영양성분 검색', href: '/foods' },
       { label: '음식 분류별 보기', href: '/foods/group' },
-      { label: '혈당 부담 갤러리', href: '/food-gallery' },
+      { label: '음식별 혈당 부담 보기', href: '/food-gallery' },
       { label: '운동 칼로리 계산', href: '/workout' },
     ],
   },
