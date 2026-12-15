@@ -1,6 +1,10 @@
+import { redirect } from 'next/navigation'
+
 import { LoginForm } from '@/components/LoginForm'
 import { authEnv } from '@/lib/auth'
 import { pageMeta } from '@/lib/seo'
+
+const LOGIN_ENABLED = false
 
 export const dynamic = 'force-dynamic'
 export const metadata = { ...pageMeta({ title: '로그인', description: '카카오·네이버·이메일로 로그인하고 내 영양제와 식단을 저장하세요.', path: '/login' }), robots: { index: false, follow: true } }
@@ -15,6 +19,8 @@ const ERRORS: Record<string, string> = {
 }
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  // Login is off: every feature works without an account. Old links land on the home page.
+  if (!LOGIN_ENABLED) redirect('/')
   const { next, error } = await searchParams
   const [kakao, naver] = await Promise.all([authEnv('KAKAO_REST_KEY'), authEnv('NAVER_CLIENT_ID')])
   const n = next && next.startsWith('/') && !next.startsWith('//') ? next : '/my'

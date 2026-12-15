@@ -52,16 +52,6 @@ export const MENU_TREE: MenuNode[] = [
     ],
   },
   {
-    label: '내 건강 기록',
-    href: '/my',
-    emoji: '📒',
-    children: [
-      { label: '내 영양제', href: '/my#supplements' },
-      { label: '식단 기록', href: '/my#diet' },
-      { label: '저장한 분석', href: '/my#reports' },
-    ],
-  },
-  {
     label: '뉴트리핏 소개',
     href: '/sources',
     emoji: '📚',

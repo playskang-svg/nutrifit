@@ -77,7 +77,6 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
   const [recDisclosure, setRecDisclosure] = useState('')
   const [recLoading, setRecLoading] = useState(false)
   const [refs, setRefs] = useState<Record<string, Ref> | null>(null)
-  const [saved, setSaved] = useState('')
   const done = step >= STEPS.length
 
   const recProfile = useMemo(() => {
@@ -540,30 +539,10 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
             <button className="d-btn is-gray" onClick={() => setStep(0)} type="button">
               처음부터 다시
             </button>
-            <button
-              className="d-btn"
-              onClick={async () => {
-                const res = await fetch('/my/api/items', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ kind: 'report', title: `${sex === 'F' ? '여성' : '남성'} ${age}세 · 제품 ${cart.length}개`, data: { age, sex, life, concerns, states, meds, cart: cart.map((c) => ({ id: c.id, name: c.name, times: c.times })), report: report.map((r) => ({ key: r.key, amount: r.amount, status: r.j.status })) } }),
-                })
-                setSaved(res.status === 401 ? 'login' : res.ok ? 'ok' : 'error')
-              }}
-              type="button"
-            >
-              리포트 저장
+            <button className="d-btn" onClick={() => window.print()} type="button">
+              결과 저장(PDF·인쇄)
             </button>
           </div>
-          {saved === 'login' ? (
-            <p className="d-note">
-              저장하려면 <Link href="/login?next=/analysis">로그인</Link>해 주세요.
-            </p>
-          ) : saved === 'ok' ? (
-            <p className="d-note">
-              저장했어요. <Link href="/my#reports">내 건강 기록</Link>에서 볼 수 있어요.
-            </p>
-          ) : null}
         </section>
       )}
     </div>
