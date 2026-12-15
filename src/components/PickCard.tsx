@@ -52,10 +52,10 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
           className="pick-card__go"
           link={pick.link}
         >
-          할인 가격보기
+          쿠팡에서 가격보기
         </AffiliateAnchor>
-        {NAVER_LINKS[pick.key] ? (
-          <a className="pick-card__go" href={NAVER_LINKS[pick.key]} rel="sponsored nofollow noopener" target="_blank">
+        {typeof pick.link === 'object' && NAVER_LINKS[pick.key] ? (
+          <a className="pick-card__sub" href={NAVER_LINKS[pick.key]} rel="sponsored nofollow noopener" target="_blank">
             네이버 가격비교
           </a>
         ) : null}
@@ -69,7 +69,7 @@ export function PickSearch({ link, name }: { link?: AffiliateLink; name: string 
   if (!link) return null
   return (
     <AffiliateAnchor aff={{ slug: link.slug, page: 'pick-search', pos: 1 }} className="pick-search" link={link}>
-      {name} 특가 보기
+      쿠팡에서 {name} 보기
     </AffiliateAnchor>
   )
 }

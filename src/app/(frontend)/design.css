@@ -1485,15 +1485,16 @@ body {
   background: var(--accent);
   color: #fff;
 }
-.d-aff .d-aff__item > .d-coupang__btn {
+/* Secondary income (Naver Shopping Connect): smaller outline button under the Coupang CTA. */
+.d-aff .d-aff__item > .d-aff__sub {
   display: grid;
   place-items: center;
-  height: 38px;
+  height: 32px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
+  color: var(--muted, #5b6572);
+  font-size: 13px;
+  font-weight: 600;
 }
 .d-coupang {
   display: flex;

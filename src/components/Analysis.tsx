@@ -500,7 +500,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
                         <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
                         <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
-                        <span className="d-aff__go">할인 가격보기</span>
+                        <span className="d-aff__go">쿠팡에서 가격보기</span>
                       </a>
                     </li>
                   ))}
