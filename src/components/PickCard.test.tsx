@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import type { AffiliateLink, Pick } from '@/payload-types'
 
-import { PickCard } from './PickCard'
+import { PickCard, PickCta } from './PickCard'
 
 const link = { id: 1, name: 'x', slug: 'p-6586372374', url: 'https://link.coupang.com/a/x' } as AffiliateLink
 const html = (extra: Partial<Pick>) =>
@@ -41,4 +41,16 @@ test('Naver button is secondary and never renders without the Coupang CTA', () =
 
 test('no price data, no price line', () => {
   expect(html({})).not.toContain('pick-card__price')
+})
+
+test('PickCta: Coupang primary first, Naver secondary, nothing without an issued Coupang link', () => {
+  const pick = { key: 'k', kind: 'supplement', name: '제품', brand: '브랜드', link } as Pick
+  const out = renderToStaticMarkup(<PickCta label="먼저 살펴볼 제품" page="post-top" pick={pick} pos={1} />)
+  expect(out).toContain('pick-cta__go')
+  expect(out).toContain('data-aff-page="post-top"')
+  expect(out.indexOf('쿠팡에서 가격보기')).toBeLessThan(out.indexOf('네이버 가격비교'))
+  const orphan = renderToStaticMarkup(
+    <PickCta label="먼저 살펴볼 제품" page="post-top" pick={{ ...pick, link: 7 as unknown as AffiliateLink }} />,
+  )
+  expect(orphan).toBe('')
 })

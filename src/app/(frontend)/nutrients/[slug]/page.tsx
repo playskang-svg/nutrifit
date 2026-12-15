@@ -10,7 +10,7 @@ import { IntakeBar } from '@/components/IntakeBar'
 import { JsonLd } from '@/components/JsonLd'
 import { MobileToc } from '@/components/MobileToc'
 import { NutrientData } from '@/components/data/NutrientData'
-import { PickCard } from '@/components/PickCard'
+import { PickCard, PickCta } from '@/components/PickCard'
 import { PostList } from '@/components/PostList'
 import { RichText } from '@/components/RichText'
 import { VerdictBox } from '@/components/VerdictBox'
@@ -69,6 +69,7 @@ export default async function NutrientPage({ params }: Props) {
           </p>
         ) : null}
         <VerdictBox skip={item.verdict?.skip ?? []} who={item.verdict?.who ?? []} />
+        <PickCta label="먼저 살펴볼 제품" page="nutrient-top" pick={picks[0]} pos={1} />
         <MobileToc />
         <div className="prose">
           {claims.length ? (
@@ -140,6 +141,7 @@ export default async function NutrientPage({ params }: Props) {
               </div>
             </section>
           ) : null}
+          <PickCta label="함께 살펴볼 제품" page="nutrient-mid" pick={picks[1]} pos={2} />
           {foods.length ? (
             <section>
               <h2 id="foods">많이 든 음식</h2>
