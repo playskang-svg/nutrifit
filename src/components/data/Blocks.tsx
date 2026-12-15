@@ -8,6 +8,7 @@ import { SOURCES, type SourceRef, TRUST_ORGS } from '@/lib/data/sources'
 import { thumbDataUri, type ThumbInput } from '@/lib/data/thumb'
 import { crumbs, graph } from '@/lib/jsonld'
 import { DISCLOSURE } from '@/lib/payload'
+import { NAVER_LINKS } from '@/lib/data/naver-links'
 
 const DISCLAIMERS = {
   food: '영양성분은 같은 음식이라도 재료·조리법·제공량에 따라 달라질 수 있습니다. 표의 값은 공공 데이터베이스의 대표값이며, 1일 기준치 비율은 식품 표시기준(2,000kcal 기준)으로 계산했습니다.',
@@ -66,7 +67,7 @@ export function TrustStrip({ compact }: { compact?: boolean }) {
 }
 
 // Coupang Partners cards: product photo, price as of collection date, one tap to the product.
-export function AffiliateCards({ keys = [], cards: given, title = '쿠팡에서 많이 찾는 제품', limit = 4, pageType = 'other' }: { keys?: string[]; cards?: AffiliateCard[]; title?: string; limit?: number; pageType?: string }) {
+export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는 제품', limit = 4, pageType = 'other' }: { keys?: string[]; cards?: AffiliateCard[]; title?: string; limit?: number; pageType?: string }) {
   const cards = given ?? cardsFor(keys, limit)
   if (!cards.length) return null
   return (
@@ -87,8 +88,13 @@ export function AffiliateCards({ keys = [], cards: given, title = '쿠팡에서 
               ) : (
                 <span className="d-aff__price">가격 확인하기</span>
               )}
-              <span className="d-aff__go">쿠팡에서 보기</span>
+              <span className="d-aff__go">할인 가격보기</span>
             </a>
+            {NAVER_LINKS[card.slug] ? (
+              <a className="d-coupang__btn" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
+                네이버 가격비교
+              </a>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -108,7 +114,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <div className="d-coupang">
         <p className="d-coupang__note">{DISCLOSURE}</p>
         <a className="d-coupang__btn" {...common}>
-          쿠팡에서 검색 결과 보기
+          검색 결과 특가 보기
         </a>
       </div>
     )
@@ -118,9 +124,9 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <p className="d-coupang__note">{DISCLOSURE}</p>
       <a className="d-coupang__card" {...common}>
         {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
-        <span className="d-coupang__title">{link.title ?? '쿠팡 판매 상품'}</span>
+        <span className="d-coupang__title">{link.title ?? '판매 상품'}</span>
         <span className="d-coupang__price">{link.price && link.issuedAt ? `${link.price.toLocaleString('ko-KR')}원 (${link.issuedAt} 수집 기준)` : '가격 확인하기'}</span>
-        <span className="d-coupang__go">쿠팡에서 보기 ›</span>
+        <span className="d-coupang__go">할인 가격보기 ›</span>
       </a>
     </div>
   )

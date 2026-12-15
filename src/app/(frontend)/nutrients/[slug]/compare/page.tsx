@@ -239,7 +239,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
                   <div className="d-btns">
                     {!item.risky && item.link ? (
                       <a className="d-btn is-green" href={item.link.url} rel="sponsored nofollow noopener" target="_blank">
-                        쿠팡에서 보기
+                        할인 가격보기
                       </a>
                     ) : null}
                     <Link className="d-btn is-ghost" href={productPath(item.product)}>
@@ -296,7 +296,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
       </section>
 
       <section className="d-card">
-        <AffiliateCards keys={[spec.slug]} pageType="compare" title={`${spec.label} 성분이 들어간 쿠팡 제품`} />
+        <AffiliateCards keys={[spec.slug]} pageType="compare" title={`${spec.label} 성분이 들어간 추천 제품`} />
         <FaqList items={faq} />
         <p className="d-note">{MEDICAL_NOTE}</p>
       </section>

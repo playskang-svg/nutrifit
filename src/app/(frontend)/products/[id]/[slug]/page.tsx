@@ -316,7 +316,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
       {!noBuy && p.ingredients.slugs.length ? (
         <section className="d-card">
-          <AffiliateCards keys={p.ingredients.slugs} pageType="product" title="같은 성분이 들어간 쿠팡 제품" />
+          <AffiliateCards keys={p.ingredients.slugs} pageType="product" title="같은 성분이 들어간 추천 제품" />
         </section>
       ) : null}
     </div>

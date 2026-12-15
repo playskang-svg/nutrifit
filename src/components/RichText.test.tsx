@@ -124,7 +124,7 @@ test('auto-* picks render nothing; search-* is a plain search button, nothing wi
   const html = render('{{pick:search-magnesium}}')
   expect(html).toContain('class="pick-search"')
   expect(html).toContain('href="https://link.coupang.com/a/searchmagnesium" rel="sponsored nofollow noopener" target="_blank"')
-  expect(text(html)).toContain('쿠팡에서 마그네슘 보기')
+  expect(text(html)).toContain('마그네슘 특가 보기')
   expect(renderToStaticMarkup(<RichText bannerSlot="" data={nfmdToLexical('{{pick:search-magnesium}}', ctx)} nutrients={nutrients} picks={picks} />)).toBe(
     '<div class="prose"></div>',
   )
