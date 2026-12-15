@@ -95,8 +95,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {live ? (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            {/* Automated browsers (navigator.webdriver) send no hits, so daily reports show readers, not checkers. */}
             <Script id="ga" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');`}
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(navigator.webdriver)window['ga-disable-${GA_ID}']=true;gtag('js',new Date());gtag('config','${GA_ID}');`}
             </Script>
           </>
         ) : null}
