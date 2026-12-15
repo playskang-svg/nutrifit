@@ -11,6 +11,7 @@ import { SOURCES } from '@/lib/data/sources'
 import { collectionPage, crumbs, graph } from '@/lib/jsonld'
 import { SITE_URL } from '@/lib/payload'
 import { pageMeta } from '@/lib/seo'
+import { productThumbDataUri } from '@/lib/data/thumb'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,17 +78,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <div className="d-aff">
               <ul>
                 {rows.map((p) => {
-                  const image = imageForName(p.name)
                   const declared = declaredLine(p.ingredients)
+                  const image =
+                    imageForName(p.name, p.brand ?? p.company) ??
+                    productThumbDataUri({ name: p.name, company: p.brand || p.company, shape: p.shape, meta: declared })
                   return (
                     <li className="d-aff__item" key={p.id}>
                       <Link className="d-aff__link" href={productPath(p)}>
-                        {image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img alt={p.name} height={240} loading="lazy" src={image} width={240} />
-                        ) : (
-                          <span aria-hidden="true" className="d-search__noimg">💊</span>
-                        )}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img alt={p.name} height={240} loading="lazy" src={image} width={240} />
                         <span className="d-aff__brand">{p.brand || p.company || ''}</span>
                         <span className="d-aff__name">{p.name}</span>
                         {declared ? <span className="d-search__meta">• {declared}</span> : null}

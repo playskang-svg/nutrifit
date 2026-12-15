@@ -97,3 +97,121 @@ ${statsSvg}${barsSvg}
 }
 
 export const thumbDataUri = (input: ThumbInput, w?: number, h?: number) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumbSvg(input, w, h))}`
+
+// 1:1 square product visual card for 식약처 신고 products without a matched retail photo.
+// Picks a color palette by primary nutrient/name keyword and renders a clean dosage-form vector bottle/capsule/stick.
+export type ProductThumbInput = {
+  name: string
+  company?: string | null
+  shape?: string | null
+  meta?: string | null
+}
+
+type ProductTheme = { bg: string; bg2: string; accent: string; ink: string; cap: string; label: string }
+
+const PRODUCT_THEMES: { match: RegExp; theme: ProductTheme }[] = [
+  { match: /오메가|알티지|rtg|크릴|epa|dha|혈행/i, theme: { bg: '#fff8eb', bg2: '#fdecc8', accent: '#d97706', ink: '#6b3410', cap: '#b45309', label: '오메가3 · 혈행' } },
+  { match: /유산균|프로바이오틱스|락토|비피더스|포스트바이오틱스|장건강/i, theme: { bg: '#e6fcf5', bg2: '#c3fae8', accent: '#0d9488', ink: '#064e3b', cap: '#0f766e', label: '프로바이오틱스' } },
+  { match: /비타민\s*c|비타민c|아스코르브/i, theme: { bg: '#fff4e6', bg2: '#ffe8cc', accent: '#ea580c', ink: '#7c2d12', cap: '#c2410c', label: '비타민C' } },
+  { match: /루테인|지아잔틴|아스타잔틴|빌베리|눈건강/i, theme: { bg: '#eef2ff', bg2: '#e0e7ff', accent: '#4f46e5', ink: '#1e1b4b', cap: '#4338ca', label: '눈 건강' } },
+  { match: /마그네슘|테아닌|수면|멜라토닌|신경/i, theme: { bg: '#ecfdf5', bg2: '#d1fae5', accent: '#059669', ink: '#064e3b', cap: '#047857', label: '미네랄 · 휴식' } },
+  { match: /콜라겐|히알루론|비오틴|글루타치온|피부|엘라스틴/i, theme: { bg: '#fff1f2', bg2: '#ffe4e6', accent: '#e11d48', ink: '#881337', cap: '#be123c', label: '이너뷰티' } },
+  { match: /홍삼|인삼|녹용|면역|프로폴리스|아연/i, theme: { bg: '#fef2f2', bg2: '#fee2e2', accent: '#b91c1c', ink: '#7f1d1d', cap: '#991b1b', label: '면역 · 활력' } },
+  { match: /비타민\s*d|비타민d|칼슘|관절|콘드로이친|msm|보스웰리아/i, theme: { bg: '#fefce8', bg2: '#fef08a', accent: '#ca8a04', ink: '#713f12', cap: '#a16207', label: '뼈 · 관절' } },
+  { match: /밀크씨슬|실리마린|간건강|코엔자임|coq10|쏘팔메토/i, theme: { bg: '#f0fdf4', bg2: '#dcfce7', accent: '#15803d', ink: '#14532d', cap: '#166534', label: '기능성 케어' } },
+  { match: /비타민\s*b|비타민b|멀티비타민|종합비타민|엽산|철분|단백질|아르기닌/i, theme: { bg: '#eff6ff', bg2: '#dbeafe', accent: '#2563eb', ink: '#1e3a8a', cap: '#1d4ed8', label: '데일리 영양' } },
+]
+
+const DEFAULT_THEME: ProductTheme = { bg: '#f1f5f9', bg2: '#e2e8f0', accent: '#1971c2', ink: '#0f172a', cap: '#1e40af', label: '건강기능식품' }
+
+function themeForProduct(input: ProductThumbInput): ProductTheme {
+  const hay = `${input.name} ${input.meta ?? ''}`
+  return PRODUCT_THEMES.find((t) => t.match.test(hay))?.theme ?? DEFAULT_THEME
+}
+
+function shapeKind(shape: string | null | undefined): 'stick' | 'liquid' | 'capsule' | 'bottle' {
+  const s = shape ?? ''
+  if (/분말|과립|스틱|환/.test(s)) return 'stick'
+  if (/액상|음료|시럽|겔|젤리|구미/.test(s)) return 'liquid'
+  if (/연질|캡슐/.test(s)) return 'capsule'
+  return 'bottle'
+}
+
+function shortShape(shape: string | null | undefined): string {
+  const s = shape ?? ''
+  if (/연질/.test(s)) return '연질캡슐'
+  if (/경질|캡슐/.test(s)) return '캡슐'
+  if (/정제|정/.test(s)) return '정제'
+  if (/분말|가루/.test(s)) return '분말'
+  if (/액상/.test(s)) return '액상'
+  if (/젤리|구미/.test(s)) return '젤리'
+  if (/환/.test(s)) return '환'
+  return '건강기능식품'
+}
+
+export function productThumbSvg(input: ProductThumbInput): string {
+  const theme = themeForProduct(input)
+  const kind = shapeKind(input.shape)
+  const brand = (input.company ?? '').replace(/\(주\)|주식회사|㈜/g, '').trim().slice(0, 14)
+  const titleLines = wrap(input.name, 11, 2)
+  const formTag = shortShape(input.shape)
+
+  const iconSvg =
+    kind === 'stick'
+      ? `<g transform="translate(152,44)">
+          <rect x="18" y="4" width="60" height="120" rx="12" fill="#fff" stroke="${theme.accent}" stroke-width="3"/>
+          <rect x="18" y="4" width="60" height="22" rx="10" fill="${theme.cap}"/>
+          <rect x="28" y="40" width="40" height="54" rx="6" fill="${theme.bg2}"/>
+          <circle cx="48" cy="67" r="10" fill="${theme.accent}" opacity="0.85"/>
+        </g>`
+      : kind === 'liquid'
+        ? `<g transform="translate(152,40)">
+            <rect x="34" y="6" width="28" height="18" rx="5" fill="${theme.cap}"/>
+            <path d="M36 24 L60 24 L74 52 L74 124 Q74 134 64 134 L32 134 Q22 134 22 124 L22 52 Z" fill="#fff" stroke="${theme.accent}" stroke-width="3"/>
+            <rect x="26" y="66" width="44" height="52" rx="6" fill="${theme.bg2}"/>
+            <path d="M48 78 Q58 92 48 104 Q38 92 48 78 Z" fill="${theme.accent}"/>
+          </g>`
+        : kind === 'capsule'
+          ? `<g transform="translate(140,42)">
+              <rect x="36" y="4" width="48" height="20" rx="6" fill="${theme.cap}"/>
+              <rect x="20" y="24" width="80" height="106" rx="18" fill="#fff" stroke="${theme.accent}" stroke-width="3"/>
+              <rect x="28" y="46" width="64" height="62" rx="8" fill="${theme.bg2}"/>
+              <g transform="translate(60,77) rotate(-32)">
+                <rect x="-20" y="-9" width="40" height="18" rx="9" fill="${theme.accent}"/>
+                <rect x="0" y="-9" width="20" height="18" rx="9" fill="#fff" opacity="0.55"/>
+              </g>
+            </g>`
+          : `<g transform="translate(140,42)">
+              <rect x="34" y="4" width="52" height="20" rx="6" fill="${theme.cap}"/>
+              <rect x="20" y="24" width="80" height="106" rx="16" fill="#fff" stroke="${theme.accent}" stroke-width="3"/>
+              <rect x="28" y="46" width="64" height="62" rx="8" fill="${theme.bg2}"/>
+              <circle cx="51" cy="77" r="13" fill="${theme.accent}"/>
+              <circle cx="69" cy="77" r="13" fill="#fff" stroke="${theme.accent}" stroke-width="3"/>
+            </g>`
+
+  const titleSvg = titleLines
+    .map((line, i) => `<text x="200" y="${258 + i * 32}" font-size="23" font-weight="800" text-anchor="middle" fill="${theme.ink}">${esc(line)}</text>`)
+    .join('')
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="${theme.bg}"/>
+    <stop offset="100%" stop-color="${theme.bg2}"/>
+  </linearGradient>
+</defs>
+<rect width="400" height="400" rx="20" fill="url(#g)"/>
+<circle cx="340" cy="64" r="76" fill="${theme.accent}" opacity="0.08"/>
+<circle cx="56" cy="340" r="64" fill="${theme.accent}" opacity="0.06"/>
+<rect x="24" y="22" height="28" rx="14" width="${Math.max(88, Math.round(width(theme.label) * 13 + 26))}" fill="${theme.accent}"/>
+<text x="37" y="41" font-size="13" font-weight="700" fill="#fff">${esc(theme.label)}</text>
+${iconSvg}
+<rect x="28" y="196" width="344" height="176" rx="18" fill="#fff" opacity="0.92"/>
+${brand ? `<text x="200" y="224" font-size="14" font-weight="600" text-anchor="middle" fill="${theme.accent}">${esc(brand)}</text>` : ''}
+${titleSvg}
+<rect x="136" y="326" width="128" height="28" rx="14" fill="${theme.bg2}"/>
+<text x="200" y="345" font-size="13" font-weight="700" text-anchor="middle" fill="${theme.ink}">${esc(formTag)}</text>
+</svg>`
+}
+
+export const productThumbDataUri = (input: ProductThumbInput) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(productThumbSvg(input))}`

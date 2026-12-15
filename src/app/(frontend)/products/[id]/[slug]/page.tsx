@@ -13,8 +13,9 @@ import { brandPath, deeplinkFor, getProduct, productPath, productRanks, productR
 import { listLabel, listPath } from '@/lib/data/ranking'
 import { dictBySlug, nutrientRef } from '@/lib/data/refs'
 import { judge, kdriForRef, toKeyUnit } from '@/lib/data/score.mjs'
+import { imageForName } from '@/lib/data/affiliate'
 import { SOURCES } from '@/lib/data/sources'
-import { thumbDataUri } from '@/lib/data/thumb'
+import { productThumbDataUri } from '@/lib/data/thumb'
 import { crumbs, graph } from '@/lib/jsonld'
 import { SITE_URL } from '@/lib/payload'
 import { pageMeta } from '@/lib/seo'
@@ -64,7 +65,14 @@ export default async function ProductDetailPage({ params }: Props) {
   const compareTarget = compareTargetFor(p)
   const path = productPath(p)
   const trail = [{ name: '영양제', path: '/products' }, ...(p.company ? [{ name: p.company, path: brandPath(p.company) }] : []), { name: p.name, path }]
-  const thumb = thumbDataUri({ kind: 'product', title: p.name, subtitle: p.company ?? '', emoji: '💊', stats: [{ label: '기능성', value: `${claims.length}가지` }, { label: '함량 표기', value: `${declared.length}종` }, { label: '위해 이력', value: risky ? '있음' : '없음' }] }, 600, 600)
+  const thumb =
+    imageForName(p.name, p.brand ?? p.company) ??
+    productThumbDataUri({
+      name: p.name,
+      company: p.brand || p.company,
+      shape: p.shape,
+      meta: declared.map((d) => d.label).join(' '),
+    })
   return (
     <div className="d-detail">
       <JsonLd
@@ -95,7 +103,7 @@ export default async function ProductDetailPage({ params }: Props) {
       <section className="d-card">
         <div className="d-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt={`${p.name} 요약 이미지`} className="d-top__img" height={260} src={thumb} width={260} />
+          <img alt={p.name} className="d-top__img" height={260} src={thumb} width={260} />
           <div>
             {p.company ? (
               <Link className="d-top__brand" href={brandPath(p.company)}>

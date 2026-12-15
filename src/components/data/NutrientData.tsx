@@ -9,6 +9,7 @@ import { declaredRowsFor, declaredVerdict, STATUS } from '@/lib/data/declared'
 import { foodTop } from '@/lib/data/foods'
 import { fmt } from '@/lib/data/format'
 import { imageForName } from '@/lib/data/affiliate'
+import { productThumbDataUri } from '@/lib/data/thumb'
 import { countProductsWithNutrient, ingredientsForNutrient, nutrientCandidates, productHasNutrient, productPath, productsByIds } from '@/lib/data/products'
 import { dictBySlug, kdriAdultTable, kdriFor, kdriLifeRows, nutrientRef } from '@/lib/data/refs'
 import { SOURCES } from '@/lib/data/sources'
@@ -187,17 +188,15 @@ export async function NutrientData({ slug }: { slug: string }) {
             <ol>
               {products.map((product, index) => {
                 const rows = declaredRowsFor(product, measures, 2)
-                const image = imageForName(product.name)
+                const image =
+                  imageForName(product.name, product.brand ?? product.company) ??
+                  productThumbDataUri({ name: product.name, company: product.brand || product.company, shape: product.shape, meta: label })
                 return (
                   <li className="d-aff__item d-rankcard" key={product.id}>
                     <Link className="d-aff__link" href={productPath(product)}>
                       <span className="d-rankcard__no">{index + 1}</span>
-                      {image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img alt={product.name} height={240} loading="lazy" src={image} width={240} />
-                      ) : (
-                        <span aria-hidden="true" className="d-search__noimg">💊</span>
-                      )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img alt={product.name} height={240} loading="lazy" src={image} width={240} />
                       <span className="d-aff__brand">{product.brand || product.company || ''}</span>
                       <span className="d-aff__name">{product.name}</span>
                       <span className="d-search__meta">

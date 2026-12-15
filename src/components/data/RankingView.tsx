@@ -5,6 +5,7 @@ import { Hero, Tabs, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
 import { imageForName } from '@/lib/data/affiliate'
 import { productPath, type RankItem } from '@/lib/data/products'
+import { productThumbDataUri } from '@/lib/data/thumb'
 import { listLabel, listPath, RANK_CRITERIA, RANK_TABS } from '@/lib/data/ranking'
 import { SOURCES } from '@/lib/data/sources'
 import { crumbs, graph } from '@/lib/jsonld'
@@ -45,17 +46,15 @@ export function RankingView({ list, items, subLists, activeTab }: { list: string
           <div className="d-aff">
             <ol>
               {items.map((it) => {
-                const image = imageForName(it.name)
+                const image =
+                  imageForName(it.name, it.brand ?? it.company) ??
+                  productThumbDataUri({ name: it.name, company: it.brand || it.company, shape: it.shape, meta: label })
                 return (
                   <li className="d-aff__item d-rankcard" key={it.id}>
                     <Link className="d-aff__link" href={productPath(it)}>
                       <span className="d-rankcard__no">{it.rank}</span>
-                      {image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img alt={it.name} height={240} loading="lazy" src={image} width={240} />
-                      ) : (
-                        <span aria-hidden="true" className="d-search__noimg">💊</span>
-                      )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img alt={it.name} height={240} loading="lazy" src={image} width={240} />
                       <span className="d-aff__brand">{it.brand || it.company || ''}</span>
                       <span className="d-aff__name">{it.name}</span>
                       <span className="d-search__meta">{it.reason}</span>
