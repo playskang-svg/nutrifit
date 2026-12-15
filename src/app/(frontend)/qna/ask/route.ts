@@ -12,6 +12,45 @@ async function ipHash(request: Request) {
   return Array.from(new Uint8Array(buf).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+const b64 = (s: string) => {
+  const bytes = new TextEncoder().encode(s)
+  let bin = ''
+  bytes.forEach((b) => (bin += String.fromCharCode(b)))
+  return btoa(bin)
+}
+
+// Notify the operator by email via the Workers send_email binding (QNA_MAIL),
+// restricted in wrangler.jsonc to the verified destination playskang@gmail.com.
+// Best-effort: a mail failure never blocks the question submission.
+async function notifyOperator(topic: string, title: string, body: string) {
+  try {
+    const mod = (await import('@payload-config')) as unknown as {
+      cloudflareEnv?: { QNA_MAIL?: { send: (msg: unknown) => Promise<void> } }
+    }
+    const mail = mod.cloudflareEnv?.QNA_MAIL
+    if (!mail) return
+    // @ts-expect-error cloudflare:email is provided by the Workers runtime
+    const { EmailMessage } = await import('cloudflare:email')
+    const from = 'qna@nutrifit.kr'
+    const to = 'playskang@gmail.com'
+    const subject = `[뉴트리핏 질문] (${topic}) ${title}`
+    const text = `뉴트리핏 질문하기에 새 질문이 접수됐습니다.\n\n주제: ${topic}\n제목: ${title}\n\n${body}\n\n접수 시각: ${new Date().toISOString()}\n확인: https://nutrifit.kr/qna\n`
+    const raw = [
+      `From: 뉴트리핏 <${from}>`,
+      `To: ${to}`,
+      `Subject: =?UTF-8?B?${b64(subject)}?=`,
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      b64(text),
+    ].join('\r\n')
+    await mail.send(new EmailMessage(from, to, raw))
+  } catch (error) {
+    console.error(JSON.stringify({ level: 'error', msg: 'qna mail failed', error: String(error) }))
+  }
+}
+
 // INSERT only. Honeypot field "website"; at most 3 questions per IP per 10 minutes (profile column keeps the hash).
 export async function POST(request: Request) {
   const form = await request.formData()
@@ -26,5 +65,6 @@ export async function POST(request: Request) {
   if ((recent?.n ?? 0) >= 3) return back('error=rate')
   const member = await currentMember().catch((): null => null)
   await run('INSERT INTO questions (member_id, topic, title, body, profile, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', member?.id ?? null, topic, title, body, `ip:${hash}`, 'received', new Date().toISOString())
+  await notifyOperator(topic, title, body)
   return back('sent=1')
 }
