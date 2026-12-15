@@ -11,11 +11,6 @@ type Item = { id?: string | null; label: string; url: string }
 const targetFor = (path: string): SearchTarget =>
   path.startsWith('/food-gallery') ? 'glucose' : path.startsWith('/foods') || path.startsWith('/workout') ? 'food' : path.startsWith('/columns') || path.startsWith('/health') || path.startsWith('/qna') ? 'column' : 'supplement'
 
-const TALK = (
-  <svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24">
-    <path d="M12 4C6.9 4 3 7.1 3 11c0 2.5 1.6 4.6 4 5.9l-1 3.6 4.1-2.7c.6.1 1.2.1 1.9.1 5.1 0 9-3.1 9-7s-3.9-7-9-7z" fill="#191919" />
-  </svg>
-)
 const LENS = (
   <svg aria-hidden="true" height="17" viewBox="0 0 24 24" width="17">
     <circle cx="11" cy="11" fill="none" r="7" stroke="currentColor" strokeWidth="2" />
@@ -37,24 +32,17 @@ export function Wordmark({ width = 84, height = 22, color = '#101219' }: { width
   )
 }
 
-// Header (72px): drawer with the full menu tree, search with a target switch (💊/🍽/📝/🩸), quick links, login.
+// Header (72px): drawer with the full menu tree, search with a target switch (💊/🍽/📝/🩸), quick links (no login: every feature is open to everyone).
 export function SiteHeader({ items, siteName }: { items: Item[]; siteName: string }) {
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>('영양제')
   const pathname = usePathname() || '/'
   const [target, setTarget] = useState<SearchTarget>(() => targetFor(pathname))
   const [pick, setPick] = useState(false)
-  const [me, setMe] = useState<{ nickname: string } | null>(null)
   const router = useRouter()
 
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => setTarget(targetFor(pathname)), [pathname])
-  useEffect(() => {
-    fetch('/auth/me', { credentials: 'same-origin' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { member?: { nickname: string } | null } | null) => setMe(data?.member ?? null))
-      .catch(() => setMe(null))
-  }, [])
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -69,7 +57,6 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
   }, [open])
 
   const current = SEARCH_TARGETS.find((t) => t.value === target) ?? SEARCH_TARGETS[0]
-  const loginHref = `/login?next=${encodeURIComponent(pathname)}`
 
   return (
     <header className="site-header nf-header">
@@ -142,17 +129,6 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
           <Link className="nf-quick__point" href="/analysis">
             조합 분석기
           </Link>
-          {me ? (
-            <Link className="nf-login" href="/my">
-              {TALK}
-              {me.nickname || '내 정보'}
-            </Link>
-          ) : (
-            <Link className="nf-login" href={loginHref}>
-              {TALK}
-              로그인
-            </Link>
-          )}
         </nav>
       </div>
 
@@ -166,30 +142,6 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
             ✕
           </button>
         </div>
-        <div className="nf-drawer__me">
-          {me ? (
-            <>
-              <b>{me.nickname || '회원'}님</b>
-              <Link href="/my">내 영양제·식단</Link>
-            </>
-          ) : (
-            <>
-              <span>로그인하면 내 영양제와 식단을 저장할 수 있어요</span>
-              <Link className="nf-login" href={loginHref}>
-                {TALK}
-                로그인·가입
-              </Link>
-            </>
-          )}
-        </div>
-        <nav aria-label="빠른 메뉴" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '12px 16px' }}>
-          <Link href="/nutrients/popular">🏆 인기 영양 성분 100</Link>
-          <Link href="/hig">🩺 건강고민별 찾기</Link>
-          <Link href="/analysis">🧪 영양제 조합 분석</Link>
-          <Link href="/foods">🍽 음식 검색</Link>
-          <Link href="/products">💊 제품 검색</Link>
-          <Link href="/ranking">📊 객관 지표 랭킹</Link>
-        </nav>
         <nav aria-label="전체 메뉴 목록">
           <ul className="nf-tree">
             {MENU_TREE.map((node, index) => (

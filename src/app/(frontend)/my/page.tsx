@@ -13,7 +13,7 @@ type Item = { id: number; kind: string; ref: string | null; title: string | null
 
 export default async function MyPage() {
   const member = await currentMember()
-  if (!member) redirect('/login?next=/my')
+  if (!member) redirect('/analysis')
   const items = await all<Item>('SELECT id, kind, ref, title, data, day, created_at FROM member_items WHERE member_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 300', member.id)
   const of = (k: string) => items.filter((i) => i.kind === k)
   return (
