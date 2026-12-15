@@ -54,8 +54,8 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
         >
           쿠팡에서 가격보기
         </AffiliateAnchor>
-        {typeof pick.link === 'object' && NAVER_LINKS[pick.key] ? (
-          <a className="pick-card__sub" href={NAVER_LINKS[pick.key]} rel="sponsored nofollow noopener" target="_blank">
+        {typeof pick.link === 'object' && NAVER_LINKS[pick.link.slug] ? (
+          <a className="pick-card__sub" href={NAVER_LINKS[pick.link.slug]} rel="sponsored nofollow noopener" target="_blank">
             네이버 가격비교
           </a>
         ) : null}
