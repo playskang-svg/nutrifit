@@ -48,7 +48,7 @@ const NUTRIENT_SECTIONS = [
   { key: 'lutein', label: '루테인' },
 ].map((s) => ({ ...s, cards: cardsFor([s.key], 4) }))
 
-// Section order: search + concern chips → product card sections → hero carousel →
+// Section order: hero carousel → search + concern chips → product card sections →
 // service lines (+ our data counts) → feature slider → trust block.
 export default async function HomePage() {
   const [foods, products, ingredients, risks] = await Promise.all([
@@ -72,6 +72,7 @@ export default async function HomePage() {
   ]
   return (
     <div className="h-home">
+      <HomeHero slides={SLIDES} />
       <div className="h-shop">
         <form action="/products" className="d-bigsearch h-shop__search" role="search">
           <label className="sr-only" htmlFor="home-q">
@@ -122,7 +123,6 @@ export default async function HomePage() {
           </Link>
         </p>
       </div>
-      <HomeHero slides={SLIDES} />
       <section aria-label="뉴트리핏 소개" className="h-intro">
         <div className="h-intro__kicker">공공 데이터와 공식 기준으로 만든 영양 정보 서비스</div>
         <div className="h-intro__l1">영양제, 음식, 혈당, 운동까지</div>

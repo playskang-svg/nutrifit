@@ -182,6 +182,14 @@ export function SiteHeader({ items, siteName }: { items: Item[]; siteName: strin
             </>
           )}
         </div>
+        <nav aria-label="빠른 메뉴" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '12px 16px' }}>
+          <Link href="/nutrients/popular">🏆 인기 영양 성분 100</Link>
+          <Link href="/hig">🩺 건강고민별 찾기</Link>
+          <Link href="/analysis">🧪 영양제 조합 분석</Link>
+          <Link href="/foods">🍽 음식 검색</Link>
+          <Link href="/products">💊 제품 검색</Link>
+          <Link href="/ranking">📊 객관 지표 랭킹</Link>
+        </nav>
         <nav aria-label="전체 메뉴 목록">
           <ul className="nf-tree">
             {MENU_TREE.map((node, index) => (

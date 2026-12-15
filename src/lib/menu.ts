@@ -11,6 +11,7 @@ export const MENU_TREE: MenuNode[] = [
       { label: '제품 검색', href: '/products' },
       { label: '브랜드별 보기', href: '/products/brand' },
       { label: '영양성분 사전', href: '/nutrients' },
+      { label: '인기 영양 성분 100', href: '/nutrients/popular' },
       { label: '건강고민별 찾기', href: '/hig' },
       { label: '객관 지표 랭킹', href: '/ranking' },
       { label: '위해·회수 정보', href: '/safety' },
@@ -77,6 +78,7 @@ export const SIDE_GROUPS: { title: string; items: { label: string; href: string 
     items: [
       { label: '제품 검색', href: '/products' },
       { label: '영양성분', href: '/nutrients' },
+      { label: '인기 성분 100', href: '/nutrients/popular' },
       { label: '건강고민', href: '/hig' },
       { label: '랭킹', href: '/ranking' },
       { label: '브랜드', href: '/products/brand' },
