@@ -5,7 +5,7 @@ import type { AffiliateLink, Pick } from '@/payload-types'
 
 import { PickCard } from './PickCard'
 
-const link = { id: 1, name: 'x', slug: 'x', url: 'https://link.coupang.com/a/x' } as AffiliateLink
+const link = { id: 1, name: 'x', slug: 'p-6586372374', url: 'https://link.coupang.com/a/x' } as AffiliateLink
 const html = (extra: Partial<Pick>) =>
   renderToStaticMarkup(<PickCard pick={{ key: 'k', kind: 'supplement', name: '제품', brand: '브랜드', link, ...extra } as Pick} />)
 
@@ -32,10 +32,10 @@ test('no stale price on the card, and the Coupang button carries data-aff', () =
 })
 
 test('Naver button is secondary and never renders without the Coupang CTA', () => {
-  const withCoupang = html({ key: 'p-6586372374' })
+  const withCoupang = html({ key: 'omega-3-1' })
   expect(withCoupang).toContain('pick-card__sub')
   expect(withCoupang.indexOf('쿠팡에서 가격보기')).toBeLessThan(withCoupang.indexOf('네이버 가격비교'))
-  const orphan = html({ key: 'p-6586372374', link: 7 as unknown as AffiliateLink })
+  const orphan = html({ key: 'omega-3-1', link: 7 as unknown as AffiliateLink })
   expect(orphan).not.toContain('네이버 가격비교')
 })
 
