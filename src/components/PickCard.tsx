@@ -7,7 +7,7 @@ import { NAVER_LINKS } from '@/lib/data/naver-links'
 
 // Price only with its collection date, same wording as the data-page cards (Blocks.tsx).
 // No per-day price: pack size and serving days are not structured fields, so it cannot be derived.
-export function PickPrice({ price }: { price: Pick['price'] }) {
+export function PickPrice({ price }: { price: Pick['price'] }): null {
   void price
   return null
 }
