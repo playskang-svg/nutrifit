@@ -482,8 +482,8 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
           ) : null}
           {recAff.length ? (
             <div className="d-sec">
-              <section aria-label="쿠팡에서 많이 찾는 추천 제품" className="d-aff">
-                <h2>쿠팡에서 많이 찾는 추천 제품</h2>
+              <section aria-label="많이 찾는 추천 제품" className="d-aff">
+                <h2>많이 찾는 추천 제품</h2>
                 {recDisclosure ? <p className="d-aff__notice">{recDisclosure}</p> : null}
                 <ul>
                   {recAff.map((card, index) => (
@@ -509,7 +509,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         ) : (
                           <span className="d-aff__price">가격 확인하기</span>
                         )}
-                        <span className="d-aff__go">쿠팡에서 보기</span>
+                        <span className="d-aff__go">할인 가격보기</span>
                       </a>
                     </li>
                   ))}

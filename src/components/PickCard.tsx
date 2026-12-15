@@ -3,6 +3,7 @@ import { retina } from '@/lib/images'
 import type { AffiliateLink, Pick } from '@/payload-types'
 
 import { AffiliateAnchor } from './AffiliateAnchor'
+import { NAVER_LINKS } from '@/lib/data/naver-links'
 
 // Price only with its collection date, same wording as the data-page cards (Blocks.tsx).
 // No per-day price: pack size and serving days are not structured fields, so it cannot be derived.
@@ -58,8 +59,13 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
           className="pick-card__go"
           link={pick.link}
         >
-          쿠팡에서 보기
+          할인 가격보기
         </AffiliateAnchor>
+        {NAVER_LINKS[pick.key] ? (
+          <a className="pick-card__go" href={NAVER_LINKS[pick.key]} rel="sponsored nofollow noopener" target="_blank">
+            네이버 가격비교
+          </a>
+        ) : null}
       </div>
     </article>
   )
@@ -70,7 +76,7 @@ export function PickSearch({ link, name }: { link?: AffiliateLink; name: string 
   if (!link) return null
   return (
     <AffiliateAnchor aff={{ slug: link.slug, page: 'pick-search', pos: 1 }} className="pick-search" link={link}>
-      쿠팡에서 {name} 보기
+      {name} 특가 보기
     </AffiliateAnchor>
   )
 }

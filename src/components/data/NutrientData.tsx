@@ -236,7 +236,7 @@ export async function NutrientData({ slug }: { slug: string }) {
       ) : null}
 
       <section className="d-card">
-        <AffiliateCards keys={[slug]} pageType="nutrient" title={`${label} 성분이 들어간 쿠팡 제품`} />
+        <AffiliateCards keys={[slug]} pageType="nutrient" title={`${label} 성분이 들어간 추천 제품`} />
       </section>
     </div>
   )

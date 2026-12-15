@@ -480,7 +480,7 @@ if (recipeRows.length) writeSql('30-recipes', upsert('recipes', ['id', 'name', '
 
 // Coupang deep links issued by the parent (Partners API), keyed by product id or search key.
 // Source: <src>/mfds/out/deeplinks.json [{key,url,target,match,title,img,price,productId}] (falls back to .data-build/deeplinks.json).
-// Rules: only link.coupang.com/a/ short links; match=product → '쿠팡에서 보기' card, match=search → '쿠팡에서 검색 결과 보기' text button,
+// Rules: only link.coupang.com/a/ short links; match=product → '할인 가격보기' card, match=search → '검색 결과 특가 보기' text button,
 // anything else is dropped (no button). Card images are only our local copies (public/products/<productId>.webp); remote images are never used.
 const deepSrc = [path.join(SRC, 'mfds', 'out', 'deeplinks.json'), path.join(OUT, 'deeplinks.json')].find((f) => fs.existsSync(f))
 const deepRaw = deepSrc ? JSON.parse(fs.readFileSync(deepSrc, 'utf8')) : []
