@@ -967,6 +967,26 @@ mark.hl {
   transform: translateY(1px);
 }
 
+/* Secondary income (Naver Shopping Connect): smaller outline button under the Coupang CTA. */
+.pick-card__sub {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: var(--s2);
+  margin-left: var(--s2);
+  padding: var(--s1, 4px) var(--s4);
+  border: 1px solid var(--line, #d8dde3);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.prose .pick-card__sub {
+  color: var(--muted);
+}
+
 /* Embedded link card: centred, the address stays in href only. */
 .link-card {
   display: grid;

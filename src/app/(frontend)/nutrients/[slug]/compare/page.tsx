@@ -238,7 +238,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
                   <div className="d-btns">
                     {!item.risky && item.link ? (
                       <a className="d-btn is-green" href={item.link.url} rel="sponsored nofollow noopener" target="_blank">
-                        할인 가격보기
+                        쿠팡에서 가격보기
                       </a>
                     ) : null}
                     <Link className="d-btn is-ghost" href={productPath(item.product)}>

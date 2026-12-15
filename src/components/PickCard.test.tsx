@@ -23,12 +23,20 @@ test('other kinds keep their badges', () => {
   expect(html({ kind: 'food' })).toContain('>식품<')
 })
 
-test('price shows with its collection date, and the Coupang button carries data-aff', () => {
+test('no stale price on the card, and the Coupang button carries data-aff', () => {
   const out = html({ price: { value: 12300, unit: 'pack', collectedAt: '2026-11-05T00:00:00.000Z' }, coupangProductId: '8290322162' })
-  expect(out).toContain('12,300원')
-  expect(out).toContain('11.05 기준, 변동될 수 있어요')
+  expect(out).not.toContain('12,300원')
+  expect(out).toContain('쿠팡에서 가격보기')
   expect(out).toContain('data-aff="k"')
   expect(out).toContain('data-aff-product="8290322162"')
+})
+
+test('Naver button is secondary and never renders without the Coupang CTA', () => {
+  const withCoupang = html({ key: 'p-6586372374' })
+  expect(withCoupang).toContain('pick-card__sub')
+  expect(withCoupang.indexOf('쿠팡에서 가격보기')).toBeLessThan(withCoupang.indexOf('네이버 가격비교'))
+  const orphan = html({ key: 'p-6586372374', link: 7 as unknown as AffiliateLink })
+  expect(orphan).not.toContain('네이버 가격비교')
 })
 
 test('no price data, no price line', () => {

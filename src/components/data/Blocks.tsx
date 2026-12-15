@@ -74,7 +74,7 @@ export function cardQuery(card: Pick<AffiliateCard, 'name' | 'brand'>): string {
   return q
 }
 
-// Coupang Partners cards: product photo, price as of collection date, one tap to the product.
+// Coupang Partners cards (primary income): filled Coupang CTA first; Naver Shopping Connect is a smaller outline button below it.
 export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는 제품', limit = 4, pageType = 'other' }: { keys?: string[]; cards?: AffiliateCard[]; title?: string; limit?: number; pageType?: string }) {
   const cards = given ?? cardsFor(keys, limit)
   if (!cards.length) return null
@@ -92,10 +92,10 @@ export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는
               <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
             </Link>
             <a className="d-aff__go" data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
-              할인 가격보기
+              쿠팡에서 가격보기
             </a>
             {NAVER_LINKS[card.slug] ? (
-              <a className="d-coupang__btn" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
+              <a className="d-aff__sub" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
                 네이버 가격비교
               </a>
             ) : null}
@@ -118,7 +118,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <div className="d-coupang">
         <p className="d-coupang__note">{DISCLOSURE}</p>
         <a className="d-coupang__btn" {...common}>
-          검색 결과 특가 보기
+          쿠팡 검색 결과 보기
         </a>
       </div>
     )
@@ -129,7 +129,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <a className="d-coupang__card" {...common}>
         {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
         <span className="d-coupang__title">{link.title ?? '판매 상품'}</span>
-                <span className="d-coupang__go">최저가 보러가기 ›</span>
+                <span className="d-coupang__go">쿠팡에서 가격보기 ›</span>
       </a>
     </div>
   )
