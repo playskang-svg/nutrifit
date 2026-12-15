@@ -2237,3 +2237,52 @@ a.nf-logo--center:active {
   .nf-top.is-up { bottom: 196px; }
   .nf-root { padding-bottom: 124px; }
 }
+
+/* mobile CTA/search/floating fix (2026-12-15): 실기기에서 버튼 글자 넘침·검색 버튼 과대·질문하기 카드 가림 수정 */
+@media (max-width: 767px) {
+  /* 버튼: 고정 높이 제거, 글자가 버튼 안에 들어가게 */
+  .d-btns { gap: 8px; }
+  .d-btn {
+    height: auto;
+    min-height: 52px;
+    padding: 12px 10px;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  /* 홈 3버튼: 첫 버튼 전체 너비, 나머지 2개 나란히 */
+  .h-shop .d-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .h-shop .d-btns .d-btn:first-child { grid-column: 1 / -1; }
+  /* 큰 검색창: 높이·버튼 축소, 입력칸 확보 */
+  .d-bigsearch { height: 52px; border-radius: 26px; }
+  .d-bigsearch input { padding: 0 6px 0 18px; font-size: 16px; }
+  .d-bigsearch button { flex: 0 0 60px; width: 60px; border-radius: 26px; }
+  .d-bigsearch button svg { width: 20px; height: 20px; }
+  /* 질문하기: 작게, 하단 밴드 위로 */
+  .nf-ask, .nf-ask.is-up {
+    right: 12px;
+    bottom: 16px;
+    height: 44px;
+    padding: 0 14px 0 10px;
+    gap: 6px;
+  }
+  .nf-ask.is-up.is-scrolled { bottom: 76px; }
+  .nf-ask svg { width: 26px; height: 26px; }
+  .nf-ask span { font-size: 14px; line-height: 1.2; }
+  /* 헤더 로그인: 데스크톱 절대좌표(left:50%+504px) 누수 차단 */
+  .nf-quick > a.nf-login {
+    position: static;
+    left: auto;
+    width: auto;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 20px;
+    line-height: 1;
+  }
+  .nf-quick > a.nf-login svg { position: static; }
+}
