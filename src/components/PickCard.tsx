@@ -64,6 +64,51 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
   )
 }
 
+// Compact placement for the top / middle / just-before-the-conclusion of an article:
+// one product, Coupang as the filled primary button, Naver as the smaller outline
+// button under it. Renders nothing without an issued Coupang link, and the Naver
+// button never appears on its own.
+export function PickCta({
+  pick,
+  label,
+  page,
+  pos = 1,
+}: {
+  pick?: Pick | null
+  label: string
+  page: string
+  pos?: number
+}) {
+  if (!pick || typeof pick.link !== 'object' || !pick.link.url) return null
+  const naver = NAVER_LINKS[pick.link.slug]
+  return (
+    <aside aria-label={label} className="pick-cta">
+      {pick.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" height={400} loading="lazy" src={pick.image} srcSet={retina(pick.image)} width={400} />
+      ) : null}
+      <div className="pick-cta__body">
+        <span className="pick-cta__label">{label}</span>
+        <strong className="pick-cta__name">{pick.name.replace(/,\s*\d+개$/, '')}</strong>
+        <div className="pick-cta__btns">
+          <AffiliateAnchor
+            aff={{ slug: pick.key, page, pos, product: pick.coupangProductId ?? '' }}
+            className="pick-cta__go"
+            link={pick.link}
+          >
+            쿠팡에서 가격보기
+          </AffiliateAnchor>
+          {naver ? (
+            <a className="pick-cta__sub" href={naver} rel="sponsored nofollow noopener" target="_blank">
+              네이버 가격비교
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </aside>
+  )
+}
+
 // `{{pick:search-<nutrient>}}`: a plain button to the Coupang search link, or nothing until that link exists.
 export function PickSearch({ link, name }: { link?: AffiliateLink; name: string }) {
   if (!link) return null

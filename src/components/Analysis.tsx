@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import { NAVER_LINKS } from '@/lib/data/naver-links'
 import { judge, kdriForRef, toKeyUnit } from '@/lib/data/score.mjs'
 
 type Declared = { label: string; slug: string | null; key: string | null; amount: number; unit: string; daily: number | null }
@@ -486,8 +487,13 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                 {recDisclosure ? <p className="d-aff__notice">{recDisclosure}</p> : null}
                 <ul>
                   {recAff.map((card, index) => (
-                    <li key={card.url}>
+                    <li className="d-aff__item" key={card.url}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
+                      <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
+                      <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
                       <a
+                        className="d-aff__go"
                         data-aff={card.slug}
                         data-aff-page="analysis"
                         data-aff-pos={index + 1}
@@ -496,12 +502,13 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         rel="sponsored nofollow noopener"
                         target="_blank"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
-                        <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
-                        <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
-                        <span className="d-aff__go">쿠팡에서 가격보기</span>
+                        쿠팡에서 가격보기
                       </a>
+                      {NAVER_LINKS[card.slug] ? (
+                        <a className="d-aff__sub" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
+                          네이버 가격비교
+                        </a>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

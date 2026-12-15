@@ -17,7 +17,7 @@ import { FaqList } from './FaqList'
 import { HubGrid } from './HubGrid'
 import { JsonLd } from './JsonLd'
 import { PhotoHead } from './PhotoHead'
-import { PickCard } from './PickCard'
+import { PickCard, PickCta } from './PickCard'
 import { PostList } from './PostList'
 import { RichText } from './RichText'
 
@@ -105,7 +105,16 @@ export async function HubView({ kind, slug }: { kind: Hub['kind']; slug: string 
       ) : null}
       <article className="section section--top">
         <div className="frame frame--text">
-          {hub?.content ? <RichText bannerSlot={`hub:${kind}-${slug}`} data={hub.content} hub={`${kind}-${slug}`} {...ctx} /> : null}
+          <PickCta label="먼저 살펴볼 제품" page="hub-top" pick={picks[0]} pos={1} />
+          {hub?.content ? (
+            <RichText
+              bannerSlot={`hub:${kind}-${slug}`}
+              data={hub.content}
+              hub={`${kind}-${slug}`}
+              midway={picks[1] ? <PickCta label="함께 살펴볼 제품" page="hub-mid" pick={picks[1]} pos={2} /> : undefined}
+              {...ctx}
+            />
+          ) : null}
           {nutrients.length ? (
             <section className="block">
               <h2>관련 영양소</h2>

@@ -939,7 +939,12 @@ mark.hl {
 .pick-search {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  max-width: 100%;
   min-height: 44px;
+  box-sizing: border-box;
+  text-align: center;
+  word-break: keep-all;
   margin-top: var(--s3);
   padding: var(--s2) var(--s5);
   border-radius: var(--radius);
@@ -971,9 +976,8 @@ mark.hl {
 .pick-card__sub {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   margin-top: var(--s2);
-  margin-left: var(--s2);
   padding: var(--s1, 4px) var(--s4);
   border: 1px solid var(--line, #d8dde3);
   border-radius: var(--radius);
@@ -1678,5 +1682,103 @@ a[aria-current='page'] > .body-map__area,
   mark.hl,
   :root[data-reveal] mark.hl:not(.is-in) {
     background-size: 100% 60%;
+  }
+}
+
+/* Compact Coupang placement (article top / middle / before the conclusion):
+   thumb + name, filled Coupang primary button, smaller Naver outline button.
+   Buttons keep a 44px+ touch height and wrap instead of overflowing on phones. */
+.pick-cta {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: center;
+  margin-block: var(--s6);
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.pick-cta > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.pick-cta__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-width: 0;
+}
+.pick-cta__label {
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+.pick-cta__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--t-body);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pick-cta__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  width: 100%;
+  margin-top: var(--s2);
+}
+.pick-cta__go {
+  display: inline-flex;
+  flex: 1 1 170px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--s2) var(--s5);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+.prose .pick-cta__go {
+  color: var(--bg);
+}
+.pick-cta__sub {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  align-self: center;
+  padding: var(--s1, 4px) var(--s4);
+  border: 1px solid var(--line, #d8dde3);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+.prose .pick-cta__sub {
+  color: var(--muted);
+}
+@media (max-width: 520px) {
+  .pick-cta {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: var(--s3);
+    padding: var(--s3);
+  }
+  .pick-cta__go {
+    flex-basis: 150px;
+    padding-inline: var(--s3);
   }
 }

@@ -1435,7 +1435,11 @@ body {
 .d-aff__go {
   display: grid;
   place-items: center;
-  height: 38px;
+  min-height: 44px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  word-break: keep-all;
   margin-top: auto;
   border-radius: 8px;
   background: var(--accent);
@@ -1479,7 +1483,11 @@ body {
 .d-aff .d-aff__item > .d-aff__go {
   display: grid;
   place-items: center;
-  height: 38px;
+  min-height: 44px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  word-break: keep-all;
   margin-top: auto;
   border-radius: 8px;
   background: var(--accent);
@@ -1489,7 +1497,11 @@ body {
 .d-aff .d-aff__item > .d-aff__sub {
   display: grid;
   place-items: center;
-  height: 32px;
+  min-height: 38px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  word-break: keep-all;
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--muted, #5b6572);
@@ -1506,8 +1518,12 @@ body {
 .d-coupang__btn {
   display: inline-grid;
   place-items: center;
-  height: 52px;
-  padding: 0 24px;
+  min-height: 52px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 24px;
+  text-align: center;
+  word-break: keep-all;
   border-radius: 10px;
   background: var(--accent);
   color: #fff;

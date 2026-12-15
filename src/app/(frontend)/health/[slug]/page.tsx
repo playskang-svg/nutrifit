@@ -8,6 +8,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { MobileToc } from '@/components/MobileToc'
+import { PickCta } from '@/components/PickCard'
 import { PostList } from '@/components/PostList'
 import { RichText } from '@/components/RichText'
 import { SourceBasis } from '@/components/SourceBasis'
@@ -64,6 +65,14 @@ export default async function PostPage({ params }: Props) {
   const hub = post.hubs?.[0]
   const related = (post.relatedPosts ?? []).filter((item): item is Post => typeof item === 'object')
   const symptom = category.slug === 'symptom' && post.area
+  // Coupang placements: top, middle (before the third H2) and just before the
+  // conclusion. A different issued product at each spot when the page has them;
+  // research / prescription-drug posts carry no product CTA at all.
+  const ctaPicks =
+    category.slug === 'research' || /펜터민|토피라메이트|세마글루티드|처방약|비만치료제/.test(post.title)
+      ? []
+      : [...ctx.picks.values()].filter((pick) => typeof pick.link === 'object' && pick.link.url)
+  const [ctaTop, ctaMid, ctaEnd] = [ctaPicks[0], ctaPicks[1], ctaPicks[2] ?? ctaPicks[0]]
   const photo = photoUrl(post.heroPhoto)
   const items = [...trail(post, category), { name: post.title, path }]
   return (
@@ -100,8 +109,16 @@ export default async function PostPage({ params }: Props) {
             <img alt="" className="post__hero" fetchPriority="high" height={800} sizes="(max-width: 760px) 100vw, 720px" src={photo} srcSet={wide(photo)} width={1200} />
           ) : null}
           <SummaryBox points={post.keyPoints ?? []} />
+          <PickCta label="먼저 살펴볼 제품" page="post-top" pick={ctaTop} pos={1} />
           <MobileToc />
-          <RichText bannerSlot={`post:${post.slug}`} data={post.content} hub={hub ? `${hub.kind}-${hub.slug}` : undefined} {...ctx} />
+          <RichText
+            bannerSlot={`post:${post.slug}`}
+            data={post.content}
+            hub={hub ? `${hub.kind}-${hub.slug}` : undefined}
+            midway={ctaMid ? <PickCta label="함께 살펴볼 제품" page="post-mid" pick={ctaMid} pos={2} /> : undefined}
+            {...ctx}
+          />
+          <PickCta label="대표 제품" page="post-end" pick={ctaEnd} pos={3} />
           <VerdictBox skip={post.verdict?.skip ?? []} who={post.verdict?.who ?? []} />
           {related.length ? (
             <section className="block">
@@ -110,7 +127,7 @@ export default async function PostPage({ params }: Props) {
             </section>
           ) : null}
           <FaqList items={post.faq ?? []} />
-          <ArticleEnd path={path} pick={category.slug === 'research' || /펜터민|토피라메이트|세마글루티드|처방약|비만치료제/.test(post.title) ? null : ctx.picks.values().next().value ?? null} sources={post.sources} title={post.title} />
+          <ArticleEnd path={path} pick={null} sources={post.sources} title={post.title} />
         </div>
       </article>
     </>
