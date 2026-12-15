@@ -66,6 +66,13 @@ export function SiteFooter({ items }: { items: Item[] }) {
               </span>
             </p>
             <p>
+              <span>
+                <Link href="/body">몸 고민별 영양 정보</Link> · <Link href="/symptoms">증상 찾기</Link> ·{' '}
+                <Link href="/life">생애주기별 영양 정보</Link> · <Link href="/nutrients/popular">인기 영양 성분 100</Link> ·{' '}
+                <Link href="/foods/top10">자주 먹는 인기 음식 Top10</Link> · <Link href="/products/brand">브랜드별 영양제</Link>
+              </span>
+            </p>
+            <p>
               <span>쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</span>
             </p>
           </div>

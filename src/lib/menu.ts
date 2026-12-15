@@ -21,10 +21,10 @@ export const MENU_TREE: MenuNode[] = [
     emoji: '🏆',
     children: [
       { label: '전체 순위', href: '/ranking' },
-      { label: '성별·연령별 순위', href: '/ranking/sexage' },
-      { label: '성분별 순위', href: '/ranking/nutrient' },
-      { label: '건강고민별 순위', href: '/ranking/concern' },
-      { label: '상태별 순위', href: '/ranking/life' },
+      { label: '성별·연령별 순위', href: '/ranking/sexage/F-25' },
+      { label: '성분별 순위', href: '/ranking/nutrient/arginine' },
+      { label: '건강고민별 순위', href: '/ranking/concern/anemia' },
+      { label: '상태별 순위', href: '/ranking/life/lactating' },
       { label: '효능별 찾기', href: '/hig' },
     ],
   },
@@ -38,6 +38,17 @@ export const MENU_TREE: MenuNode[] = [
       { label: '음식 분류별 보기', href: '/foods/group' },
       { label: '음식별 혈당 부담 보기', href: '/food-gallery' },
       { label: '운동 칼로리 계산', href: '/workout' },
+    ],
+  },
+  {
+    label: '건강 정보',
+    href: '/health',
+    emoji: '🩺',
+    children: [
+      { label: '몸 고민별 영양 정보', href: '/body' },
+      { label: '증상 찾기', href: '/symptoms' },
+      { label: '생애주기별 영양 정보', href: '/life' },
+      { label: '건강 정보 전체', href: '/health' },
     ],
   },
   {
@@ -100,6 +111,9 @@ export const SIDE_GROUPS: { title: string; items: { label: string; href: string 
       { label: '칼럼', href: '/columns' },
       { label: '건강 Q&A', href: '/qna' },
       { label: '건강 정보', href: '/health' },
+      { label: '몸 고민', href: '/body' },
+      { label: '증상 찾기', href: '/symptoms' },
+      { label: '생애주기', href: '/life' },
     ],
   },
 ]

@@ -31,7 +31,7 @@ export const pageMeta = ({
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `${SITE_URL}${path}` },
+    alternates: { canonical: `${SITE_URL}${path}`, types: { 'application/rss+xml': `${SITE_URL}/rss.xml` } },
     openGraph: {
       siteName: SITE_NAME,
       locale: 'ko_KR',
