@@ -3,18 +3,29 @@ export type MenuNode = { label: string; href: string; emoji?: string; badge?: st
 
 export const MENU_TREE: MenuNode[] = [
   { label: '영양제 조합 무료 분석', href: '/analysis', emoji: '🧪', badge: '무료' },
+  { label: '영양제 검색', href: '/products', emoji: '💊' },
   {
-    label: '영양제',
-    href: '/products',
-    emoji: '💊',
+    label: '영양성분 검색',
+    href: '/nutrients',
+    emoji: '🧬',
     children: [
-      { label: '제품 검색', href: '/products' },
-      { label: '브랜드별 보기', href: '/products/brand' },
-      { label: '영양성분 사전', href: '/nutrients' },
-      { label: '인기 영양 성분 100', href: '/nutrients/popular' },
-      { label: '건강고민별 찾기', href: '/hig' },
-      { label: '객관 지표 랭킹', href: '/ranking' },
-      { label: '위해·회수 정보', href: '/safety' },
+      { label: '인기 성분 정보', href: '/nutrients/popular' },
+      { label: '비타민 정보', href: '/nutrients?tab=vitamin' },
+      { label: '미네랄 정보', href: '/nutrients?tab=mineral' },
+      { label: '기타 성분 정보', href: '/nutrients?tab=etc' },
+    ],
+  },
+  {
+    label: '영양제 인기 순위',
+    href: '/ranking',
+    emoji: '🏆',
+    children: [
+      { label: '전체 순위', href: '/ranking' },
+      { label: '성별·연령별 순위', href: '/ranking/sexage' },
+      { label: '성분별 순위', href: '/ranking/nutrient' },
+      { label: '건강고민별 순위', href: '/ranking/concern' },
+      { label: '상태별 순위', href: '/ranking/life' },
+      { label: '효능별 찾기', href: '/hig' },
     ],
   },
   {
@@ -22,11 +33,11 @@ export const MENU_TREE: MenuNode[] = [
     href: '/foods',
     emoji: '🍽',
     children: [
+      { label: '자주 먹는 인기 음식 Top10', href: '/foods/top10' },
       { label: '음식 영양성분 검색', href: '/foods' },
       { label: '음식 분류별 보기', href: '/foods/group' },
       { label: '혈당 부담 갤러리', href: '/food-gallery' },
       { label: '운동 칼로리 계산', href: '/workout' },
-      { label: '레시피', href: '/foods/recipes', badge: '준비 중' },
     ],
   },
   {
@@ -34,14 +45,12 @@ export const MENU_TREE: MenuNode[] = [
     href: '/columns',
     emoji: '📝',
     children: [
-      { label: '전체 칼럼', href: '/columns' },
-      { label: '영양 팁', href: '/columns?category=TIP' },
-      { label: '궁금증 해결', href: '/columns?category=QUESTION' },
-      { label: 'GLP-1·체중관리', href: '/columns?category=GLP1' },
+      { label: '건강 꿀팁', href: '/columns?category=TIP' },
+      { label: '건강 Q&A', href: '/qna' },
       { label: '성분·제품 비교', href: '/columns?category=COMPARE' },
+      { label: '전체 칼럼', href: '/columns' },
     ],
   },
-  { label: '건강 Q&A', href: '/qna', emoji: '💬' },
   {
     label: '내 건강 기록',
     href: '/my',
@@ -58,6 +67,7 @@ export const MENU_TREE: MenuNode[] = [
     emoji: '📚',
     children: [
       { label: '데이터 출처·기준일', href: '/sources' },
+      { label: '위해·회수 정보', href: '/safety' },
       { label: '제휴 문의', href: '/partnership' },
     ],
   },
