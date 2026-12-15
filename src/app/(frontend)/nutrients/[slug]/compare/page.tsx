@@ -234,7 +234,6 @@ export default async function ComparePage({ params, searchParams }: Props) {
                     </p>
                   ) : null}
                   <p style={{ margin: '12px 0 0' }}>
-                    <small className={item.price.stale ? 'd-source__date' : undefined}>{item.price.text}</small>
                   </p>
                   <div className="d-btns">
                     {!item.risky && item.link ? (

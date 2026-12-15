@@ -500,15 +500,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
                         <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
-                        <span className="d-aff__name">{card.name}</span>
-                        {card.price ? (
-                          <span className="d-aff__price">
-                            {card.price.toLocaleString('ko-KR')}원
-                            {card.at ? <small> · {card.at.slice(5).replace('-', '.')} 기준, 변동될 수 있어요</small> : null}
-                          </span>
-                        ) : (
-                          <span className="d-aff__price">가격 확인하기</span>
-                        )}
+                        <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
                         <span className="d-aff__go">할인 가격보기</span>
                       </a>
                     </li>
