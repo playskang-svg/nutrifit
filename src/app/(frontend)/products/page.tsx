@@ -4,7 +4,7 @@ import { AffiliateCards, Chips, EmptyData, SourceNote } from '@/components/data/
 import { Hero, Tiles, Wide } from '@/components/data/Wide'
 import { JsonLd } from '@/components/JsonLd'
 import concernsJson from '@/data/concerns.json'
-import { cardsFor, popularCards } from '@/lib/data/affiliate'
+import { cardsFor, imageForName, popularCards } from '@/lib/data/affiliate'
 import { fmt, ymd } from '@/lib/data/format'
 import { brandPath, productCount, productPath, searchProducts, topBrands } from '@/lib/data/products'
 import { SOURCES } from '@/lib/data/sources'
@@ -26,6 +26,21 @@ const REPRESENTATIVE = CONCERNS.slice(0, 15)
 // Card grid first (benchmark: pillyze): 24 popular products on the first screen,
 // concern tiles and the brand list below. Search results still lead when searching.
 const POPULAR = popularCards(24)
+
+
+// Declared nutrient amounts from the 신고 ingredients JSON, e.g. "루테인 20mg · 아연 8.5mg".
+function declaredLine(ingredients: string | null | undefined): string {
+  try {
+    const parsed = JSON.parse(ingredients ?? '{}') as { declared?: { label: string; amount: number; unit: string }[] }
+    return (parsed.declared ?? [])
+      .filter((d) => d.label && d.amount)
+      .slice(0, 2)
+      .map((d) => `${d.label} ${d.amount}${d.unit}`)
+      .join(' · ')
+  } catch {
+    return ''
+  }
+}
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const term = (await searchParams).q?.trim()
@@ -59,19 +74,33 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <em>{term}</em> 검색 결과 {rows.length >= 40 ? '40건 이상' : `${rows.length}건`}
           </h2>
           {rows.length ? (
-            <ul className="d-list">
-              {rows.map((p) => (
-                <li key={p.id}>
-                  <Link href={productPath(p)}>
-                    <b>{p.name}</b>
-                    <span className="d-list__side">{p.risk_count ? '⚠ 위해·회수 이력' : p.shape ?? ''}</span>
-                    <small>
-                      {p.company} · 신고 {ymd(p.permit_date)}
-                    </small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="d-aff">
+              <ul>
+                {rows.map((p) => {
+                  const image = imageForName(p.name)
+                  const declared = declaredLine(p.ingredients)
+                  return (
+                    <li className="d-aff__item" key={p.id}>
+                      <Link className="d-aff__link" href={productPath(p)}>
+                        {image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img alt={p.name} height={240} loading="lazy" src={image} width={240} />
+                        ) : (
+                          <span aria-hidden="true" className="d-search__noimg">💊</span>
+                        )}
+                        <span className="d-aff__brand">{p.brand || p.company || ''}</span>
+                        <span className="d-aff__name">{p.name}</span>
+                        {declared ? <span className="d-search__meta">• {declared}</span> : null}
+                        <span className="d-search__meta">
+                          {p.risk_count ? '⚠ 위해·회수 이력 · ' : ''}
+                          {p.shape ? `${p.shape} · ` : ''}신고 {ymd(p.permit_date)}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ) : (
             <p className="d-empty">검색 결과가 없어요. 제품명 일부나 회사명으로 다시 찾아보세요.</p>
           )}

@@ -2131,3 +2131,18 @@ body {
   background: #fff9db;
   color: #8a4b08;
 }
+/* Search result cards without a matched product photo: keep the card shape, no broken image. */
+.d-search__noimg {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #f4f5f9;
+  font-size: 44px;
+}
+.d-search__meta {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

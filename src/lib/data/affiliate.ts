@@ -48,3 +48,22 @@ export function popularCards(limit = 12, exclude: ReadonlySet<string> = new Set(
   }
   return out
 }
+
+// Product photo for a 식약처 신고 product, matched against the curated affiliate cards by
+// normalized name (pack size after the comma ignored). Only a name containment match counts,
+// longest first, so a different product's photo is never shown. Null when nothing matches.
+const squashName = (s: string) => s.toLowerCase().replace(/[\s·・,()[\]/+-]/g, '')
+const ALL_CARDS = Object.values(CARDS).flat().filter((c) => c.image)
+export function imageForName(name: string): string | null {
+  const target = squashName(name)
+  if (target.length < 4) return null
+  let best: { image: string; len: number } | null = null
+  for (const card of ALL_CARDS) {
+    const head = squashName((card.name.split(',')[0] ?? card.name).replace(/,?\s*\d+(정|캡슐|포|개|병|박스|입)$/, ''))
+    if (head.length < 4) continue
+    if (target.includes(head) || head.includes(target)) {
+      if (!best || head.length > best.len) best = { image: card.image, len: head.length }
+    }
+  }
+  return best?.image ?? null
+}
