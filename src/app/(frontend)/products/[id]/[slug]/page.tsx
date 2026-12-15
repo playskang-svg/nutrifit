@@ -117,6 +117,9 @@ export default async function ProductDetailPage({ params }: Props) {
                   신고 정보 보기
                 </a>
               )}
+              <Link className="d-btn is-gray" href="/products">
+                기획전 보러가기
+              </Link>
               <Link className="d-btn is-green" href={`/analysis?add=${encodeURIComponent(p.id)}`}>
                 내 조합에 담아 분석
               </Link>

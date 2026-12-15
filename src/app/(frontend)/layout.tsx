@@ -18,6 +18,7 @@ import { getClient, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/
 import './styles.css'
 import './design.css'
 import './layout.css'
+import './header-fix.css'
 
 const ADSENSE_CLIENT = 'ca-pub-4030620718116834'
 const GA_ID = 'G-NMFBKTV6LS'

@@ -76,16 +76,15 @@ export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는
       <ul>
         {cards.map((card, index) => (
           <li key={card.url}>
-            <a data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
+            <Link href={`/products?q=${encodeURIComponent(card.name.replace(/,\s*\d+개$/, ''))}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
               <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
               <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
-              <span className="d-aff__go">할인 가격보기</span>
-            </a>
-            <Link className="d-coupang__btn" href={`/products?q=${encodeURIComponent(card.name.replace(/,\s*\d+개$/, ''))}`}>
-              제품 정보 보기
             </Link>
+            <a className="d-aff__go" data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
+              할인 가격보기
+            </a>
             {NAVER_LINKS[card.slug] ? (
               <a className="d-coupang__btn" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
                 네이버 가격비교
@@ -121,7 +120,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <a className="d-coupang__card" {...common}>
         {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
         <span className="d-coupang__title">{link.title ?? '판매 상품'}</span>
-                <span className="d-coupang__go">할인 가격보기 ›</span>
+                <span className="d-coupang__go">최저가 보러가기 ›</span>
       </a>
     </div>
   )
