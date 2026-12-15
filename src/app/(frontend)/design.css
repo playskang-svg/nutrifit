@@ -1446,6 +1446,53 @@ body {
   color: var(--faint);
   font-size: 12px;
 }
+/* Card with a detail link and separate buttons: the list item is the card, the links inside
+   are plain (otherwise each <a> becomes its own full-height card and the buttons drop out). */
+.d-aff .d-aff__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-sizing: border-box;
+  transition: box-shadow 0.15s;
+}
+.d-aff .d-aff__item:hover {
+  box-shadow: var(--shadow-hover);
+}
+.d-aff .d-aff__item > a {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.d-aff .d-aff__item > .d-aff__link {
+  flex: 1 1 auto;
+}
+.d-aff .d-aff__item > .d-aff__go {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  margin-top: auto;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+.d-aff .d-aff__item > .d-coupang__btn {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
 .d-coupang {
   display: flex;
   flex-wrap: wrap;

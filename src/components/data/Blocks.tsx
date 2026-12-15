@@ -65,6 +65,15 @@ export function TrustStrip({ compact }: { compact?: boolean }) {
   )
 }
 
+// Search words for a shop card: the name before its first comma (pack size like ", 60정"),
+// without the brand prefix, so it matches how the product is named in the 식약처 data.
+export function cardQuery(card: Pick<AffiliateCard, 'name' | 'brand'>): string {
+  let q = (card.name.split(',')[0] ?? card.name).trim()
+  const brand = card.brand && card.brand !== '-' ? card.brand.trim() : ''
+  if (brand && q.startsWith(brand) && q.length > brand.length + 1) q = q.slice(brand.length).trim()
+  return q
+}
+
 // Coupang Partners cards: product photo, price as of collection date, one tap to the product.
 export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는 제품', limit = 4, pageType = 'other' }: { keys?: string[]; cards?: AffiliateCard[]; title?: string; limit?: number; pageType?: string }) {
   const cards = given ?? cardsFor(keys, limit)
@@ -75,8 +84,8 @@ export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는
       <p className="d-aff__notice">{DISCLOSURE}</p>
       <ul>
         {cards.map((card, index) => (
-          <li key={card.url}>
-            <Link href={`/products?q=${encodeURIComponent(card.name.replace(/,\s*\d+개$/, ''))}`}>
+          <li className="d-aff__item" key={card.url}>
+            <Link className="d-aff__link" href={`/products?q=${encodeURIComponent(cardQuery(card))}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
               <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
