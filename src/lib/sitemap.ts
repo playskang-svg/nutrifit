@@ -9,7 +9,9 @@ type HubDoc = Doc & { kind: 'body' | 'life' | 'area' }
 export type SitemapEntry = { loc: string; lastmod?: string }
 
 const HUB_BASE = { body: '/body', life: '/life', area: '/symptoms' } as const
-const INDEX_PATHS = ['/', '/nutrients', '/nutrients/popular', '/products', '/ranking', '/ranking/sexage', '/ranking/nutrient', '/ranking/concern', '/ranking/life', '/hig', '/foods', '/foods/top10', '/foods/group', '/food-gallery', '/workout', '/columns', '/qna', '/analysis', '/body', '/life', '/symptoms', '/health', '/products/brand']
+// Ranking kind hubs (/ranking/sexage 등)는 기본 목록 페이지로 canonical이 잡히므로 사이트맵에는 넣지 않는다.
+// 실제 목록 페이지는 /sitemaps/pages.xml에 들어간다.
+const INDEX_PATHS = ['/', '/nutrients', '/nutrients/popular', '/products', '/ranking', '/hig', '/foods', '/foods/top10', '/foods/group', '/food-gallery', '/workout', '/columns', '/qna', '/analysis', '/body', '/life', '/symptoms', '/health', '/products/brand', '/partnership', '/safety', '/sources']
 
 const later = (a: string, b: string) => (new Date(a) > new Date(b) ? a : b)
 const isLive = (post: { publishedAt: string }, now: Date) => new Date(post.publishedAt) <= now
@@ -32,7 +34,7 @@ export function sitemapEntries({
 }): SitemapEntry[] {
   const at = (path: string, lastmod?: string): SitemapEntry => ({ loc: `${SITE_URL}${path}`, ...(lastmod ? { lastmod } : {}) })
   const areaHub = new Map(hubs.filter((hub) => hub.kind === 'area').map((hub) => [hub.slug, hub.updatedAt]))
-  return [
+  const entries = [
     ...INDEX_PATHS.map((path) => at(path)),
     ...categories.map((item) => at(`/health/c/${item.slug}`, item.updatedAt)),
     ...pages.map((item) => at(`/${item.slug}`, item.updatedAt)),
@@ -44,6 +46,7 @@ export function sitemapEntries({
     ...BODY_AREAS.map((area) => at(`/symptoms/${area.value}`, areaHub.get(area.value))),
     ...posts.filter((post) => isLive(post, now)).map((post) => at(`/health/${post.slug}`, later(post.publishedAt, post.updatedAt))),
   ]
+  return [...new Map(entries.map((entry) => [entry.loc, entry])).values()]
 }
 
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

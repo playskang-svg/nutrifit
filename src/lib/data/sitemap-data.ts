@@ -12,14 +12,14 @@ import { listPath } from './ranking'
 
 // Data sitemaps, split by type and kept under 45,000 URLs per file (limit 50,000).
 export const CHUNK = 45_000
-const STATIC = ['/foods', '/foods/group', '/products', '/products/brand', '/nutrients', '/hig', '/ranking', '/analysis', '/food-gallery', '/workout', '/qna', '/columns', '/partnership', '/safety', '/sources']
+const STATIC = ['/', '/foods', '/foods/group', '/foods/top10', '/products', '/products/brand', '/nutrients', '/nutrients/popular', '/hig', '/ranking', '/analysis', '/food-gallery', '/workout', '/qna', '/columns', '/health', '/body', '/life', '/symptoms', '/partnership', '/safety', '/sources']
 const abs = (path: string) => `${SITE_URL}${path}`
 
 export async function dataSitemapIndex() {
   const today = todayKst()
   const [foods, products] = await Promise.all([
     first<{ n: number }>('SELECT count(*) AS n FROM foods WHERE publish_at IS NULL OR publish_at <= ?', today),
-    first<{ n: number }>('SELECT count(*) AS n FROM products WHERE is_material = 0 AND (publish_at IS NULL OR publish_at <= ?)', today),
+    first<{ n: number }>("SELECT count(*) AS n FROM products WHERE is_material = 0 AND name NOT LIKE 'TEST%' AND (publish_at IS NULL OR publish_at <= ?)", today),
   ])
   const files = ['pages.xml', 'brands.xml']
   for (let i = 0; i < Math.ceil((foods?.n ?? 0) / CHUNK); i++) files.push(`foods-${i + 1}.xml`)
@@ -49,10 +49,10 @@ export async function dataSitemapFile(file: string): Promise<string | null> {
       const rows = await all<{ code: string; name: string; basedate: string | null }>('SELECT code, name, basedate FROM foods WHERE publish_at IS NULL OR publish_at <= ? ORDER BY code LIMIT ? OFFSET ?', today, CHUNK, offset)
       entries = rows.map((r) => ({ loc: abs(foodPath(r)), lastmod: /^\d{4}-\d{2}-\d{2}$/.test(r.basedate ?? '') ? (r.basedate as string) : undefined }))
     } else {
-      const rows = await all<{ id: string; name: string }>('SELECT id, name FROM products WHERE is_material = 0 AND (publish_at IS NULL OR publish_at <= ?) ORDER BY id LIMIT ? OFFSET ?', today, CHUNK, offset)
+      const rows = await all<{ id: string; name: string }>("SELECT id, name FROM products WHERE is_material = 0 AND name NOT LIKE 'TEST%' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY id LIMIT ? OFFSET ?", today, CHUNK, offset)
       entries = rows.map((r) => ({ loc: abs(productPath(r)) }))
     }
     if (!entries.length) return null
   } else return null
-  return sitemapXml(entries)
+  return sitemapXml([...new Map(entries.map((entry) => [entry.loc, entry])).values()])
 }

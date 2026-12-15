@@ -9,10 +9,10 @@ const SEXAGE: Record<string, string> = { 'M-25': '20대 남성', 'M-35': '30대 
 
 export const RANK_TABS = [
   { kind: 'all', label: '전체', href: '/ranking' },
-  { kind: 'sexage', label: '성별·연령', href: '/ranking/sexage' },
-  { kind: 'nutrient', label: '성분별', href: '/ranking/nutrient' },
-  { kind: 'concern', label: '건강고민별', href: '/ranking/concern' },
-  { kind: 'life', label: '임신·수유', href: '/ranking/life' },
+  { kind: 'sexage', label: '성별·연령', href: '/ranking/sexage/F-25' },
+  { kind: 'nutrient', label: '성분별', href: '/ranking/nutrient/arginine' },
+  { kind: 'concern', label: '건강고민별', href: '/ranking/concern/anemia' },
+  { kind: 'life', label: '임신·수유', href: '/ranking/life/lactating' },
 ]
 
 export function listLabel(list: string) {
