@@ -26,9 +26,9 @@ export type ProductRow = {
 export type Product = ProductRow & {
   ingredients: { slugs: string[]; declared: Declared[]; kfcdb?: { basis: string; serving: Record<string, string>; nutrients: Record<string, number>; basedate: string }; blocked?: string[]; withdrawn?: Withdrawn[] }
 }
-export type ListProduct = Pick<ProductRow, 'id' | 'name' | 'company' | 'permit_date' | 'shape' | 'concerns' | 'risk_count' | 'is_material'>
+export type ListProduct = Pick<ProductRow, 'id' | 'name' | 'company' | 'permit_date' | 'shape' | 'concerns' | 'risk_count' | 'is_material'> & { brand?: string | null; ingredients?: string | null }
 
-const LIST = 'id, name, company, permit_date, shape, concerns, risk_count, is_material'
+const LIST = 'id, name, company, brand, permit_date, shape, concerns, risk_count, is_material, ingredients'
 
 export const productSlug = (name: string) => name.trim().replace(/[\s/]+/g, '-').replace(/[?#%]/g, '')
 export const productPath = (p: { id: string; name: string }) => `/products/${encodeURIComponent(p.id)}/${encodeURIComponent(productSlug(p.name))}`
@@ -97,7 +97,7 @@ export async function getBrand(name: string) {
 export type RankItem = ListProduct & { rank: number; score: number; reason: string }
 export async function rankingList(list: string, limit = 30) {
   return all<RankItem>(
-    `SELECT r.rank, r.score, r.reason, p.id, p.name, p.company, p.permit_date, p.shape, p.concerns, p.risk_count, p.is_material
+    `SELECT r.rank, r.score, r.reason, p.id, p.name, p.company, p.brand, p.permit_date, p.shape, p.concerns, p.risk_count, p.is_material, p.ingredients
      FROM rankings r JOIN products p ON p.id = r.product_id WHERE r.list = ? ORDER BY r.rank LIMIT ?`,
     list,
     limit,
