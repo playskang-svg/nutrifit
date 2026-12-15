@@ -9,7 +9,7 @@ type HubDoc = Doc & { kind: 'body' | 'life' | 'area' }
 export type SitemapEntry = { loc: string; lastmod?: string }
 
 const HUB_BASE = { body: '/body', life: '/life', area: '/symptoms' } as const
-const INDEX_PATHS = ['/', '/nutrients', '/body', '/life', '/symptoms', '/health']
+const INDEX_PATHS = ['/', '/nutrients', '/nutrients/popular', '/products', '/ranking', '/ranking/sexage', '/ranking/nutrient', '/ranking/concern', '/ranking/life', '/hig', '/foods', '/foods/top10', '/foods/group', '/food-gallery', '/workout', '/columns', '/qna', '/analysis', '/body', '/life', '/symptoms', '/health']
 
 const later = (a: string, b: string) => (new Date(a) > new Date(b) ? a : b)
 const isLive = (post: { publishedAt: string }, now: Date) => new Date(post.publishedAt) <= now

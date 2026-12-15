@@ -58,8 +58,11 @@ export default async function HomePage() {
     first<{ n: number }>('SELECT count(*) AS n FROM risk_items'),
   ])
   let columns = 0
+  let recentPosts: { slug: string; title: string }[] = []
   try {
-    columns = (await findPublishedPosts({ limit: 1 })).totalDocs
+    const found = await findPublishedPosts({ limit: 6 })
+    columns = found.totalDocs
+    recentPosts = found.docs.map((post) => ({ slug: post.slug, title: post.title }))
   } catch {
     columns = 0
   }
@@ -114,6 +117,19 @@ export default async function HomePage() {
         {NUTRIENT_SECTIONS.map((s) => (
           <AffiliateCards cards={s.cards} key={s.key} pageType={`home-${s.key}`} title={`${s.label} 인기 제품`} />
         ))}
+        {recentPosts.length ? (
+          <section aria-label="다른 분들이 함께 읽어 본 콘텐츠" style={{ marginTop: 36 }}>
+            <h2>다른 분들이 함께 읽어 본 콘텐츠</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 12 }}>
+              {recentPosts.map((post) => (
+                <Link href={`/health/${post.slug}`} key={post.slug} style={{ border: '1px solid #e5e7eb', borderRadius: 14, padding: 16, textDecoration: 'none', color: 'inherit', background: '#fff' }}>
+                  <strong>{post.title}</strong>
+                  <span style={{ display: 'block', marginTop: 8 }}>읽어보기 ›</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
         <p className="h-shop__more">
           <Link className="d-pill" href="/products">
             제품 전체 보기 →
