@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { type AffiliateCard, cardsFor } from '@/lib/data/affiliate'
-import { priceView } from '@/lib/data/price'
 import { SOURCES, type SourceRef, TRUST_ORGS } from '@/lib/data/sources'
 import { thumbDataUri, type ThumbInput } from '@/lib/data/thumb'
 import { crumbs, graph } from '@/lib/jsonld'
@@ -77,18 +76,14 @@ export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는
       <ul>
         {cards.map((card, index) => (
           <li key={card.url}>
-            <a data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
+            <Link href={`/products?q=${encodeURIComponent(card.name.replace(/,\s*\d+개$/, ''))}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt={card.name} height={240} loading="lazy" src={card.image} width={240} />
               <span className="d-aff__brand">{card.brand && card.brand !== '-' ? card.brand : '쿠팡'}</span>
-              <span className="d-aff__name">{card.name}</span>
-              {card.price ? (
-                // 5주가 지난 수집 가격은 현재가처럼 보이지 않게 '참고용'으로 낮춥니다.
-                <span className="d-aff__price">{priceView(card.price, card.at).text}</span>
-              ) : (
-                <span className="d-aff__price">가격 확인하기</span>
-              )}
-              <span className="d-aff__go">할인 가격보기</span>
+              <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
+            </Link>
+            <a className="d-aff__go" data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
+              할인 가격보기
             </a>
             {NAVER_LINKS[card.slug] ? (
               <a className="d-coupang__btn" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
@@ -125,8 +120,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <a className="d-coupang__card" {...common}>
         {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
         <span className="d-coupang__title">{link.title ?? '판매 상품'}</span>
-        <span className="d-coupang__price">{link.price && link.issuedAt ? `${link.price.toLocaleString('ko-KR')}원 (${link.issuedAt} 수집 기준)` : '가격 확인하기'}</span>
-        <span className="d-coupang__go">할인 가격보기 ›</span>
+                <span className="d-coupang__go">최저가 보러가기 ›</span>
       </a>
     </div>
   )

@@ -9,7 +9,7 @@ type HubDoc = Doc & { kind: 'body' | 'life' | 'area' }
 export type SitemapEntry = { loc: string; lastmod?: string }
 
 const HUB_BASE = { body: '/body', life: '/life', area: '/symptoms' } as const
-const INDEX_PATHS = ['/', '/nutrients', '/nutrients/popular', '/products', '/ranking', '/ranking/sexage', '/ranking/nutrient', '/ranking/concern', '/ranking/life', '/hig', '/foods', '/foods/top10', '/foods/group', '/food-gallery', '/workout', '/columns', '/qna', '/analysis', '/body', '/life', '/symptoms', '/health']
+const INDEX_PATHS = ['/', '/nutrients', '/nutrients/popular', '/products', '/ranking', '/ranking/sexage', '/ranking/nutrient', '/ranking/concern', '/ranking/life', '/hig', '/foods', '/foods/top10', '/foods/group', '/food-gallery', '/workout', '/columns', '/qna', '/analysis', '/body', '/life', '/symptoms', '/health', '/products/brand']
 
 const later = (a: string, b: string) => (new Date(a) > new Date(b) ? a : b)
 const isLive = (post: { publishedAt: string }, now: Date) => new Date(post.publishedAt) <= now
@@ -37,6 +37,8 @@ export function sitemapEntries({
     ...categories.map((item) => at(`/health/c/${item.slug}`, item.updatedAt)),
     ...pages.map((item) => at(`/${item.slug}`, item.updatedAt)),
     ...nutrients.map((item) => at(`/nutrients/${item.slug}`, item.updatedAt)),
+    ...['vitamin-c','vitamin-d','zinc','omega-3','magnesium','iron','folate','vitamin-b-complex','calcium','lutein','probiotics','biotin','vitamin-b6','vitamin-b1','selenium','coq10','milk-thistle','red-ginseng','vitamin-a','vitamin-e'].map((slug) => at(`/nutrients/${slug}/compare`)),
+    ...['eye', 'liver', 'gut', 'fatigue', 'sleep', 'stress', 'joint', 'bone', 'immunity', 'skin', 'hair', 'blood-sugar', 'cholesterol', 'triglyceride', 'blood-flow', 'blood-pressure', 'memory', 'body-fat', 'antioxidant', 'prostate', 'menopause', 'muscle', 'oral', 'urinary', 'pregnancy', 'anemia'].map((slug) => at(`/hig/${slug}`)),
     ...hubs.filter((hub) => hub.kind !== 'area').map((hub) => at(`${HUB_BASE[hub.kind]}/${hub.slug}`, hub.updatedAt)),
     // Every area has a page, with or without its hub document.
     ...BODY_AREAS.map((area) => at(`/symptoms/${area.value}`, areaHub.get(area.value))),

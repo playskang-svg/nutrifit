@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: Props) {
   return pageMeta({
     title: '건강 정보',
     description: '증상, 영양 성분, 제품 고르는 법, 음식, 생애주기별 건강 정보를 공식 자료로 확인해 정리했어요.',
-    path: page > 1 ? `/health?page=${page}` : '/health',
+    path: '/health',
   })
 }
 

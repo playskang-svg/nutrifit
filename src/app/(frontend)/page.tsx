@@ -75,6 +75,7 @@ export default async function HomePage() {
   ]
   return (
     <div className="h-home">
+      <h1 className="sr-only">뉴트리핏 — 영양제 성분·섭취기준 확인</h1>
       <HomeHero slides={SLIDES} />
       <div className="h-shop">
         <form action="/products" className="d-bigsearch h-shop__search" role="search">

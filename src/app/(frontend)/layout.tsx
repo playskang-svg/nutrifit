@@ -18,9 +18,11 @@ import { getClient, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/
 import './styles.css'
 import './design.css'
 import './layout.css'
+import './header-fix.css'
 
 const ADSENSE_CLIENT = 'ca-pub-4030620718116834'
 const GA_ID = 'G-NMFBKTV6LS'
+const GA_ID_2 = 'G-NFPWEP9KVX'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -97,7 +99,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
             {/* Automated browsers (navigator.webdriver) send no hits, so daily reports show readers, not checkers. */}
             <Script id="ga" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(navigator.webdriver)window['ga-disable-${GA_ID}']=true;gtag('js',new Date());gtag('config','${GA_ID}');`}
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}if(navigator.webdriver){window['ga-disable-${GA_ID}']=true;window['ga-disable-${GA_ID_2}']=true}gtag('js',new Date());gtag('config','${GA_ID}');gtag('config','${GA_ID_2}');`}
             </Script>
           </>
         ) : null}

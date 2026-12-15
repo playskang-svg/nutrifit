@@ -1,0 +1,5 @@
+/* Mobile header: hamburger pinned top-left, logo centered. */
+@media (max-width: 767px) {
+  .nf-burger { position: absolute !important; top: 7px !important; left: 10px !important; right: auto !important; z-index: 5; }
+  .nf-logo--center { left: 50% !important; transform: translateX(-50%); }
+}

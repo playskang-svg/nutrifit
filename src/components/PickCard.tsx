@@ -8,15 +8,8 @@ import { NAVER_LINKS } from '@/lib/data/naver-links'
 // Price only with its collection date, same wording as the data-page cards (Blocks.tsx).
 // No per-day price: pack size and serving days are not structured fields, so it cannot be derived.
 export function PickPrice({ price }: { price: Pick['price'] }) {
-  if (!price?.value) return null
-  const at = price.collectedAt ? String(price.collectedAt).slice(5, 10).replace('-', '.') : null
-  return (
-    <span className="pick-card__price">
-      {price.unit === 'day' ? '하루 ' : ''}
-      {price.value.toLocaleString('ko-KR')}원
-      {at ? <small> · {at} 기준, 변동될 수 있어요</small> : <small> · 변동될 수 있어요</small>}
-    </span>
-  )
+  void price
+  return null
 }
 
 export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: number; page?: string }) {
@@ -33,7 +26,7 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
       ) : null}
       <div className="pick-card__body">
         {badge ? <span className="pick-card__badge">{badge}</span> : null}
-        <strong className="pick-card__name">{pick.name}</strong>
+        <strong className="pick-card__name">{pick.name.replace(/,\s*\d+개$/, '')}</strong>
         {pick.brand && pick.brand !== '-' ? <small className="pick-card__brand">{pick.brand}</small> : null}
         {pick.kind === 'supplement' && pick.perServing?.length ? (
           <table className="pick-card__serving">

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     image: post.ogImage || ogPath(post.slug),
     article: {
       publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAtDisplay ?? post.updatedAt,
+      modifiedTime: [post.updatedAtDisplay ?? post.updatedAt, post.publishedAt].sort().at(-1)!,
       section: typeof category === 'object' ? category.title : undefined,
     },
   })
@@ -76,7 +76,7 @@ export default async function PostPage({ params }: Props) {
               description: post.description,
               image: post.ogImage || ogPath(post.slug),
               publishedAt: post.publishedAt,
-              modifiedAt: post.updatedAtDisplay ?? post.updatedAt,
+              modifiedAt: [post.updatedAtDisplay ?? post.updatedAt, post.publishedAt].sort().at(-1)!,
               sources: post.sources,
             },
             `${SITE_URL}${path}`,
@@ -105,12 +105,12 @@ export default async function PostPage({ params }: Props) {
           <VerdictBox skip={post.verdict?.skip ?? []} who={post.verdict?.who ?? []} />
           {related.length ? (
             <section className="block">
-              <h2>함께 보면 좋은 글</h2>
+              <h2>이어서 읽을 글</h2>
               <PostList posts={related} />
             </section>
           ) : null}
           <FaqList items={post.faq ?? []} />
-          <ArticleEnd path={path} pick={ctx.picks.values().next().value ?? null} sources={post.sources} title={post.title} />
+          <ArticleEnd path={path} pick={category.slug === 'research' || /펜터민|토피라메이트|세마글루티드|처방약|비만치료제/.test(post.title) ? null : ctx.picks.values().next().value ?? null} sources={post.sources} title={post.title} />
         </div>
       </article>
     </>

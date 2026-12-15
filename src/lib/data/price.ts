@@ -14,11 +14,6 @@ const ageDays = (issuedAt: string | null | undefined): number | null => {
 
 // A card may only present a price as current while the snapshot is fresh; older ones read '참고용'.
 export function priceView(price: number | null | undefined, issuedAt: string | null | undefined): PriceView {
-  const days = ageDays(issuedAt)
-  const at = issuedAt ? ymd(issuedAt) : null
-  if (price == null) return { price: null, at, stale: true, text: '판매 화면에서 확인' }
-  if (days == null || days > PRICE_FRESH_DAYS) {
-    return { price, at, stale: true, text: at ? `참고용 ${won(price)} · ${at} 확인, 지금 가격은 판매 화면에서` : `참고용 ${won(price)} · 지금 가격은 판매 화면에서` }
-  }
-  return { price, at, stale: false, text: at ? `${won(price)} · ${at} 확인` : won(price) }
+  // Prices are not shown on cards; the CTA leads to the sale screen for the current price.
+  return { price: price ?? null, at: issuedAt ? ymd(issuedAt) : null, stale: true, text: '' }
 }
