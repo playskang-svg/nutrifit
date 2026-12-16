@@ -52,7 +52,7 @@ export function PickCard({ pick, pos = 1, page = 'pick' }: { pick: Pick; pos?: n
           className="pick-card__go"
           link={pick.link}
         >
-          쿠팡에서 가격보기
+          할인구매하기
         </AffiliateAnchor>
         {typeof pick.link === 'object' && NAVER_LINKS[pick.link.slug] ? (
           <a className="pick-card__sub" href={NAVER_LINKS[pick.link.slug]} rel="sponsored nofollow noopener" target="_blank">
@@ -96,7 +96,7 @@ export function PickCta({
             className="pick-cta__go"
             link={pick.link}
           >
-            쿠팡에서 가격보기
+            할인구매하기
           </AffiliateAnchor>
           {naver ? (
             <a className="pick-cta__sub" href={naver} rel="sponsored nofollow noopener" target="_blank">

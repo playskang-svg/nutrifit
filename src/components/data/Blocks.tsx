@@ -92,7 +92,7 @@ export function AffiliateCards({ keys = [], cards: given, title = '많이 찾는
               <span className="d-aff__name">{card.name.replace(/,\s*\d+개$/, '')}</span>
             </Link>
             <a className="d-aff__go" data-aff={card.slug} data-aff-page={pageType} data-aff-pos={index + 1} data-aff-product={card.productId ?? ''} href={card.url} rel="sponsored nofollow noopener" target="_blank">
-              쿠팡에서 가격보기
+              할인구매하기
             </a>
             {NAVER_LINKS[card.slug] ? (
               <a className="d-aff__sub" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
@@ -129,7 +129,7 @@ export function CoupangLinkBlock({ link, slug, pageType, productId }: { link: { 
       <a className="d-coupang__card" {...common}>
         {link.img ? <img alt="" height={120} loading="lazy" src={link.img} width={120} /> : null}
         <span className="d-coupang__title">{link.title ?? '판매 상품'}</span>
-                <span className="d-coupang__go">쿠팡에서 가격보기 ›</span>
+                <span className="d-coupang__go">할인구매하기 ›</span>
       </a>
     </div>
   )

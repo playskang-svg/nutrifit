@@ -218,6 +218,28 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
   const addToCart = (p: Prod) => {
     if (!cart.some((c) => c.id === p.id)) setCart([...cart, { ...p, times: 1 }])
   }
+  const toggleCart = (p: Prod, on: boolean) => {
+    if (on) addToCart(p)
+    else setCart(cart.filter((c) => c.id !== p.id))
+  }
+  const productCard = (p: Prod) => {
+    const added = cart.some((c) => c.id === p.id)
+    return (
+      <li className="d-aff__item" key={p.id}>
+        <span aria-hidden="true" className="d-search__noimg">💊</span>
+        <span className="d-aff__brand">{p.company ?? '제조사 정보 없음'}</span>
+        <span className="d-aff__name">{p.name}</span>
+        <span className="d-search__meta">
+          함량 표기 {p.declared.filter((d) => d.daily != null).length}종{p.risk ? ' · ⚠ 위해·회수 이력' : ''}
+          {p.reason ? ` · ${p.reason}` : ''}
+        </span>
+        <label className="d-pickcheck">
+          <input checked={added} onChange={(e) => toggleCart(p, e.target.checked)} type="checkbox" />
+          {added ? '담김' : '담기'}
+        </label>
+      </li>
+    )
+  }
   const chips = (opts: string[], list: string[], set: (v: string[]) => void) => (
     <div className="d-seg">
       {opts.map((o) => (
@@ -299,23 +321,9 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                 searching ? (
                   <p className="d-note">제품을 찾는 중이에요...</p>
                 ) : found.length ? (
-                  <ul className="d-list">
-                    {found.map((p) => {
-                      const added = cart.some((c) => c.id === p.id)
-                      return (
-                        <li key={p.id}>
-                          <button className="d-list__btn" onClick={() => addToCart(p)} type="button">
-                            <b>
-                              {p.name} {added ? '✓' : '+'}
-                            </b>{' '}
-                            <small>
-                              {p.company} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종{p.risk ? ' · ⚠ 위해·회수 이력' : ''}
-                            </small>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  <div className="d-aff">
+                    <ul>{found.map(productCard)}</ul>
+                  </div>
                 ) : (
                   <p className="d-note">&ldquo;{query.trim()}&rdquo; 검색 결과가 없어요. 다른 제품명이나 회사명으로 찾아 보세요.</p>
                 )
@@ -324,31 +332,16 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                   <p style={{ margin: '6px 0' }}>
                     <b>
                       {concerns.length || states.length || (sex === 'F' && life)
-                        ? '고른 조건 기준 추천 제품 (눌러서 담기)'
-                        : `${sex === 'F' ? '여성' : '남성'} ${age}세 기준 추천 제품 (눌러서 담기)`}
+                        ? '고른 조건 기준 추천 제품 (체크해서 담기)'
+                        : `${sex === 'F' ? '여성' : '남성'} ${age}세 기준 추천 제품 (체크해서 담기)`}
                     </b>
                   </p>
                   {recLoading ? (
                     <p className="d-note">추천 제품을 불러오는 중이에요...</p>
                   ) : recItems.length ? (
-                    <ul className="d-list">
-                      {recItems.map((p) => {
-                        const added = cart.some((c) => c.id === p.id)
-                        return (
-                          <li key={p.id}>
-                            <button className="d-list__btn" onClick={() => addToCart(p)} type="button">
-                              <b>
-                                {p.name} {added ? '✓ 담김' : '+ 담기'}
-                              </b>
-                              <small>
-                                {p.company ?? '제조사 정보 없음'} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종
-                                {p.reason ? ` · ${p.reason}` : ''}
-                              </small>
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ul>
+                    <div className="d-aff">
+                      <ul>{recItems.map(productCard)}</ul>
+                    </div>
                   ) : (
                     <p className="d-note">추천 목록을 불러오지 못했어요. 위 검색창에서 제품명을 직접 입력해 주세요.</p>
                   )}
@@ -357,15 +350,11 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
               <p>
                 <b>담은 제품 {cart.length}개</b>
               </p>
-              <ul className="d-chips">
-                {cart.map((c) => (
-                  <li key={c.id}>
-                    <button className="d-chipbtn" onClick={() => setCart(cart.filter((x) => x.id !== c.id))} type="button">
-                      {c.name} ✕
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {cart.length ? (
+                <div className="d-aff">
+                  <ul>{cart.map(productCard)}</ul>
+                </div>
+              ) : null}
             </div>
           ) : null}
           {step === 7 ? (
@@ -464,20 +453,30 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
           {recItems.length ? (
             <div className="d-sec">
               <h2>식약처 등록 추천 제품</h2>
-              <ul className="d-list">
-                {recItems.slice(0, 6).map((p) => (
-                  <li key={p.id}>
-                    <Link href={p.href ?? `/products/${encodeURIComponent(p.id)}/${encodeURIComponent(p.name)}`}>
-                      <b>{p.name}</b>
-                      <span className="d-list__side">상세 보기 →</span>
-                      <small>
-                        {p.company ?? '제조사 정보 없음'} · 함량 표기 {p.declared.filter((d) => d.daily != null).length}종
-                        {p.reason ? ` · ${p.reason}` : ''}
-                      </small>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="d-aff">
+                <ul>
+                  {recItems.slice(0, 6).map((p) => (
+                    <li className="d-aff__item" key={p.id}>
+                      <Link className="d-aff__link" href={p.href ?? `/products/${encodeURIComponent(p.id)}/${encodeURIComponent(p.name)}`}>
+                        <span aria-hidden="true" className="d-search__noimg">💊</span>
+                        <span className="d-aff__brand">{p.company ?? '제조사 정보 없음'}</span>
+                        <span className="d-aff__name">{p.name}</span>
+                        <span className="d-search__meta">
+                          함량 표기 {p.declared.filter((d) => d.daily != null).length}종{p.reason ? ` · ${p.reason}` : ''}
+                        </span>
+                      </Link>
+                      <label className="d-pickcheck">
+                        <input
+                          checked={cart.some((c) => c.id === p.id)}
+                          onChange={(e) => toggleCart(p, e.target.checked)}
+                          type="checkbox"
+                        />
+                        {cart.some((c) => c.id === p.id) ? '담김' : '담기'}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ) : null}
           {recAff.length ? (
@@ -502,7 +501,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         rel="sponsored nofollow noopener"
                         target="_blank"
                       >
-                        쿠팡에서 가격보기
+                        할인구매하기
                       </a>
                       {NAVER_LINKS[card.slug] ? (
                         <a className="d-aff__sub" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
