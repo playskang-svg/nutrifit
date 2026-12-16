@@ -11845,5 +11845,447 @@
       "collectedAt": "2026-12-11"
     },
     "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "sparkling-water-1",
+    "kind": "food",
+    "name": "웅진빅토리아 더 빅토리아 플레인 탄산수, 500ml, 20개",
+    "brand": "-",
+    "coupangProductId": 7107842144,
+    "link": "p-7107842144",
+    "image": "/products/7107842144.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "웅진빅토리아 더 빅토리아 플레인 탄산수, 500ml",
+    "ulChecked": false,
+    "price": {
+      "value": 10900,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "barley-tea-q-1",
+    "kind": "food",
+    "name": "동서 보리차, 10g, 30개입, 3개",
+    "brand": "-",
+    "coupangProductId": 102505,
+    "link": "p-102505",
+    "image": "/products/102505.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "동서 보리차, 10g, 30개입",
+    "ulChecked": false,
+    "price": {
+      "value": 6300,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "carrot-1",
+    "kind": "food",
+    "name": "국내산 흙당근, 3kg, 1개, 1개",
+    "brand": "-",
+    "coupangProductId": 1771785217,
+    "link": "p-1771785217",
+    "image": "/products/1771785217.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "국내산 흙당근, 3kg, 1개",
+    "ulChecked": false,
+    "price": {
+      "value": 9690,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "brown-rice-1",
+    "kind": "food",
+    "name": "대구농산 건강한밥상 국산 특등급 현미, 4kg, 1개",
+    "brand": "-",
+    "coupangProductId": 327924383,
+    "link": "p-327924383",
+    "image": "/products/327924383.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "대구농산 건강한밥상 국산 특등급 현미, 4kg",
+    "ulChecked": false,
+    "price": {
+      "value": 15480,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "almond-1",
+    "kind": "food",
+    "name": "곰곰 고소한 구운 아몬드, 400g, 1개",
+    "brand": "-",
+    "coupangProductId": 170868917,
+    "link": "p-170868917",
+    "image": "/products/170868917.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "곰곰 고소한 구운 아몬드, 400g",
+    "ulChecked": false,
+    "price": {
+      "value": 10310,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "low-sodium-salt-1",
+    "kind": "food",
+    "name": "저나트륨소금 미네랄칼슘 바다의꿈 리필용 파우치 3종, 파우치 1kg, 1kg, 1개",
+    "brand": "-",
+    "coupangProductId": 7259972758,
+    "link": "p-7259972758",
+    "image": "/products/7259972758.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "저나트륨소금 미네랄칼슘 바다의꿈 리필용 파우치 3종, 파우치 1kg, 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 31600,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "whole-wheat-bread-1",
+    "kind": "food",
+    "name": "삼립 로만밀 통밀식빵, 420g, 2개입, 1세트",
+    "brand": "-",
+    "coupangProductId": 266030794,
+    "link": "p-266030794",
+    "image": "/products/266030794.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "삼립 로만밀 통밀식빵, 420g, 2개입",
+    "ulChecked": false,
+    "price": {
+      "value": 5800,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "red-onion-1",
+    "kind": "food",
+    "name": "[초록이네] 자색양파 무안양파 적양파, 1개, 3kg(소)",
+    "brand": "-",
+    "coupangProductId": 7685213082,
+    "link": "p-7685213082",
+    "image": "/products/7685213082.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "[초록이네] 자색양파 무안양파 적양파, 1개, 3kg(소)",
+    "ulChecked": false,
+    "price": {
+      "value": 7290,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "canned-salmon-1",
+    "kind": "food",
+    "name": "John West 존 웨스트 연어 올리브 오일 블렌드 통조림 95g 6캔, 6개",
+    "brand": "-",
+    "coupangProductId": 6584329471,
+    "link": "p-6584329471",
+    "image": "/products/6584329471.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "John West 존 웨스트 연어 올리브 오일 블렌드 통조림 95g 6캔",
+    "ulChecked": false,
+    "price": {
+      "value": 58800,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "beef-round-1",
+    "kind": "food",
+    "name": "이로우 무항생제 인증 국내산 소고기 우둔 2등급 이유식용 (냉장), 200g, 1개",
+    "brand": "-",
+    "coupangProductId": 8161020427,
+    "link": "p-8161020427",
+    "image": "/products/8161020427.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "이로우 무항생제 인증 국내산 소고기 우둔 2등급 이유식용 (냉장), 200g",
+    "ulChecked": false,
+    "price": {
+      "value": 11000,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "rice-noodle-1",
+    "kind": "food",
+    "name": "사포코 분토의 라이스 버미셀리 쌀국수면, 300g, 4개",
+    "brand": "-",
+    "coupangProductId": 6741691449,
+    "link": "p-6741691449",
+    "image": "/products/6741691449.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "사포코 분토의 라이스 버미셀리 쌀국수면, 300g",
+    "ulChecked": false,
+    "price": {
+      "value": 6940,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "cherry-tomato-1",
+    "kind": "food",
+    "name": "곰곰 대추방울토마토, 1kg, 1개",
+    "brand": "-",
+    "coupangProductId": 7665795956,
+    "link": "p-7665795956",
+    "image": "/products/7665795956.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "곰곰 대추방울토마토, 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 6980,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "pill-organizer-1",
+    "kind": "gear",
+    "name": "코멧 분리되는 휴대용 7칸 약통, 2개",
+    "brand": "-",
+    "coupangProductId": 8605259826,
+    "link": "p-8605259826",
+    "image": "/products/8605259826.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "코멧 분리되는 휴대용 7칸 약통",
+    "ulChecked": false,
+    "price": {
+      "value": 3590,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "l-carnitine-1",
+    "kind": "supplement",
+    "name": "잠백이 카르니틴 30p, 390g, 1개",
+    "brand": "-",
+    "coupangProductId": 9521459175,
+    "link": "p-9521459175",
+    "image": "/products/9521459175.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "잠백이 카르니틴 30p, 390g",
+    "ulChecked": false,
+    "price": {
+      "value": 10800,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "bnr17-1",
+    "kind": "supplement",
+    "name": "BNR17 [본사출고] 비에날퀸(6개월) 세트상품, 180정, 2세트",
+    "brand": "-",
+    "coupangProductId": 6144532654,
+    "link": "p-6144532654",
+    "image": "/products/6144532654.webp",
+    "nutrient": "probiotics",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "BNR17 [본사출고] 비에날퀸(6개월) 세트상품, 180정",
+    "ulChecked": false,
+    "price": {
+      "value": 399000,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "quail-egg-1",
+    "kind": "food",
+    "name": "곰곰 깐메추리알, 500g, 1봉",
+    "brand": "-",
+    "coupangProductId": 2009541167,
+    "link": "p-2009541167",
+    "image": "/products/2009541167.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "곰곰 깐메추리알, 500g",
+    "ulChecked": false,
+    "price": {
+      "value": 5750,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "salinity-meter-1",
+    "kind": "gear",
+    "name": "스타베이커리 디지털 염도계, 혼합색상, 1개",
+    "brand": "-",
+    "coupangProductId": 4348906144,
+    "link": "p-4348906144",
+    "image": "/products/4348906144.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "스타베이커리 디지털 염도계, 혼합색상",
+    "ulChecked": false,
+    "price": {
+      "value": 18000,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "lemon-juice-1",
+    "kind": "food",
+    "name": "솔리몬 스퀴즈드 레몬즙, 500ml, 1개",
+    "brand": "-",
+    "coupangProductId": 7473901049,
+    "link": "p-7473901049",
+    "image": "/products/7473901049.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "솔리몬 스퀴즈드 레몬즙, 500ml",
+    "ulChecked": false,
+    "price": {
+      "value": 3900,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "ssam-vegetable-1",
+    "kind": "food",
+    "name": "쌈채소모둠 클로렐라 재배 | 양주농부 신선 샐러드채소 600g~1.2kg, 클로렐라쌈채소 1kg, 1박스",
+    "brand": "-",
+    "coupangProductId": 7647900307,
+    "link": "p-7647900307",
+    "image": "/products/7647900307.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "쌈채소모둠 클로렐라 재배 | 양주농부 신선 샐러드채소 600g~1.2kg, 클로렐라쌈채소 1kg",
+    "ulChecked": false,
+    "price": {
+      "value": 21800,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "vitamin-c-serum-1",
+    "kind": "cosmetic",
+    "name": "직택 앰플 세럼 순수 비타민C 15% 기미 잡티 색소침착 미백 화이트닝, 3개, 24ml",
+    "brand": "-",
+    "coupangProductId": 7660540833,
+    "link": "p-7660540833",
+    "image": "/products/7660540833.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "직택 앰플 세럼 순수 비타민C 15% 기미 잡티 색소침착 미백 화이트닝, 3개, 24ml",
+    "ulChecked": false,
+    "price": {
+      "value": 57510,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "sweet-potato-q-1",
+    "kind": "food",
+    "name": "해남 달망 밤고구마, 3kg(특상), 1박스",
+    "brand": "-",
+    "coupangProductId": 9094592549,
+    "link": "p-9094592549",
+    "image": "/products/9094592549.webp",
+    "form": "",
+    "perServing": [],
+    "perServingConfidence": "none",
+    "isHealthFunctionalFood": null,
+    "reason": "해남 달망 밤고구마, 3kg(특상)",
+    "ulChecked": false,
+    "price": {
+      "value": 10250,
+      "unit": "pack",
+      "collectedAt": "2026-12-16"
+    },
+    "checkedAt": "2026-12-16"
   }
 ]
