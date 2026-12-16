@@ -502,7 +502,7 @@ export function Analysis({ initialAdd }: { initialAdd?: string }) {
                         rel="sponsored nofollow noopener"
                         target="_blank"
                       >
-                        쿠팡에서 가격보기
+                        할인구매하기
                       </a>
                       {NAVER_LINKS[card.slug] ? (
                         <a className="d-aff__sub" href={NAVER_LINKS[card.slug]} rel="sponsored nofollow noopener" target="_blank">
