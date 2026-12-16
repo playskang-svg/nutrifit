@@ -15,9 +15,10 @@ import { PostList } from '@/components/PostList'
 import { RichText } from '@/components/RichText'
 import { VerdictBox } from '@/components/VerdictBox'
 import { collectionPage, crumbs, faqPage, graph } from '@/lib/jsonld'
+import { nutrientSeo } from '@/lib/nutrient-seo'
 import { SITE_URL } from '@/lib/payload'
 import { findOne, picksById, postsForHub, richTextContext } from '@/lib/queries'
-import { keywordTitle, pageMeta } from '@/lib/seo'
+import { pageMeta } from '@/lib/seo'
 import type { Nutrient } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -28,9 +29,8 @@ const load = cache(async (slug: string) => ((await findOne('nutrients', { slug: 
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = await load((await params).slug)
-  const base = keywordTitle(item.name, item.primaryKeyword)
-  const title = base.length > item.name.length + 4 ? `${base} · 권장량·상한·많이 든 음식` : `${item.name} 권장량·상한·많이 든 음식과 먹는 시간`
-  return pageMeta({ title, description: `${item.name} 권장량과 상한, 많이 든 음식, 먹는 시간을 2025 한국인 영양소 섭취기준(KDRIs)과 식약처 고시 기능성으로 확인하세요. ${item.summary}`, path: `/nutrients/${item.slug}` })
+  const { title, description } = nutrientSeo(item)
+  return pageMeta({ title, description, path: `/nutrients/${item.slug}` })
 }
 
 const hasText = (field: unknown) => Boolean((field as { root?: { children?: unknown[] } } | null)?.root?.children?.length)
