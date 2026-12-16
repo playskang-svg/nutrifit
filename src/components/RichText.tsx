@@ -42,6 +42,7 @@ export function RichText({
   bannerSlot,
   hub,
   midway,
+  hideProducts = false,
   idPrefix = 'section-',
 }: {
   data: unknown
@@ -56,6 +57,8 @@ export function RichText({
   // The page's hub as `<kind>-<slug>`, the banner fallback before `default`.
   hub?: string
   midway?: React.ReactNode
+  // Research / prescription-drug posts: no product cards, search buttons, Coupang links or banners.
+  hideProducts?: boolean
   // H2 ids for the table of contents; pages with several RichText fields give each its own prefix.
   idPrefix?: string
 }) {
@@ -81,6 +84,7 @@ export function RichText({
       ),
       compare: ({ node }: Fields<CompareFields>) => <Compare {...node.fields} />,
       pick: ({ node }: Fields<{ pickId: string }>) => {
+        if (hideProducts) return null
         const { pickId } = node.fields
         if (pickId.startsWith('auto-')) return null // placeholder until real picks are chosen
         const search = /^search-(.+)$/.exec(pickId)?.[1]
@@ -137,7 +141,7 @@ export function RichText({
         }
       },
       banner: () => {
-        if (bannerSlot === undefined) return null
+        if (hideProducts || bannerSlot === undefined) return null
         const banner = bannerFor(bannerSlot, hub)
         if (!banner || banners >= MAX_BANNERS_PER_PAGE) return null
         banners += 1
@@ -153,6 +157,7 @@ export function RichText({
       const { url, newTab } = node.fields as { url?: string; newTab?: boolean }
       const href = url ?? ''
       const sponsored = SPONSORED.test(href)
+      if (hideProducts && sponsored) return <>{nodesToJSX({ nodes: node.children })}</>
       const external = /^https?:\/\//.test(href)
       return (
         <a

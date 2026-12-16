@@ -3,7 +3,11 @@ import { execSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 
+import { syncOgSlugs } from './sync-og-slugs.mjs'
+
 const root = process.cwd()
+// ogPath() only points at share cards that exist in public/og; refresh the list before building.
+syncOgSlugs(root)
 const run = (cmd, env = {}) => execSync(cmd, { stdio: 'inherit', env: { ...process.env, ...env } })
 
 const store = path.join(root, 'node_modules', '.pnpm')
