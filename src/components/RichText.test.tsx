@@ -119,12 +119,20 @@ test('pick cards: kind badge, per-serving table only for supplements, affiliate 
   expect(tb).not.toContain('<table')
 })
 
+test('hideProducts removes product cards, Coupang links and banners but keeps the text', () => {
+  const html = render('[쿠팡](https://link.coupang.com/a/abc123) 쿠팡에서 보기\n\n{{pick:mg-01}}\n\n{{banner}}', { hideProducts: true })
+  expect(html).not.toContain('pick-card')
+  expect(html).not.toContain('coupang-banner')
+  expect(html).not.toContain('link.coupang.com')
+  expect(text(html)).toContain('쿠팡에서 보기')
+})
+
 test('auto-* picks render nothing; search-* is a plain search button, nothing without a link', () => {
   expect(render('{{pick:auto-magnesium}}')).toBe('<div class="prose"></div>')
   const html = render('{{pick:search-magnesium}}')
   expect(html).toContain('class="pick-search"')
   expect(html).toContain('href="https://link.coupang.com/a/searchmagnesium" rel="sponsored nofollow noopener" target="_blank"')
-  expect(text(html)).toContain('마그네슘 특가 보기')
+  expect(text(html)).toContain('쿠팡에서 마그네슘 보기')
   expect(renderToStaticMarkup(<RichText bannerSlot="" data={nfmdToLexical('{{pick:search-magnesium}}', ctx)} nutrients={nutrients} picks={picks} />)).toBe(
     '<div class="prose"></div>',
   )

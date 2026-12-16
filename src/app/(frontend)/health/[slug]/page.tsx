@@ -19,6 +19,7 @@ import { blogPosting, crumbs, faqPage, graph } from '@/lib/jsonld'
 import { formatDate } from '@/lib/pricing'
 import { SITE_URL } from '@/lib/payload'
 import { photoUrl } from '@/lib/photos'
+import { isProductFreePost } from '@/lib/product-cta'
 import { getPublishedPost, richTextContext } from '@/lib/queries'
 import { ogPath, pageMeta } from '@/lib/seo'
 import type { Category, Post } from '@/payload-types'
@@ -68,10 +69,10 @@ export default async function PostPage({ params }: Props) {
   // Coupang placements: top, middle (before the third H2) and just before the
   // conclusion. A different issued product at each spot when the page has them;
   // research / prescription-drug posts carry no product CTA at all.
-  const ctaPicks =
-    category.slug === 'research' || /펜터민|토피라메이트|세마글루티드|처방약|비만치료제/.test(post.title)
-      ? []
-      : [...ctx.picks.values()].filter((pick) => typeof pick.link === 'object' && pick.link.url)
+  const productFree = isProductFreePost(category.slug, post)
+  const ctaPicks = productFree
+    ? []
+    : [...ctx.picks.values()].filter((pick) => typeof pick.link === 'object' && pick.link.url)
   const [ctaTop, ctaMid, ctaEnd] = [ctaPicks[0], ctaPicks[1], ctaPicks[2] ?? ctaPicks[0]]
   const photo = photoUrl(post.heroPhoto)
   const items = [...trail(post, category), { name: post.title, path }]
@@ -114,6 +115,7 @@ export default async function PostPage({ params }: Props) {
           <RichText
             bannerSlot={`post:${post.slug}`}
             data={post.content}
+            hideProducts={productFree}
             hub={hub ? `${hub.kind}-${hub.slug}` : undefined}
             midway={ctaMid ? <PickCta label="함께 살펴볼 제품" page="post-mid" pick={ctaMid} pos={2} /> : undefined}
             {...ctx}
