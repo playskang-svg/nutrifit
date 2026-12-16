@@ -2205,3 +2205,27 @@ body {
     gap: 10px;
   }
 }
+
+/* Finder pick cards: checkbox 담기 under the image card. */
+.d-pickcheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.d-pickcheck input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.d-pickcheck:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
