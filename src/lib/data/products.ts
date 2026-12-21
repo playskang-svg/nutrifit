@@ -40,7 +40,7 @@ export async function getProduct(id: string): Promise<Product | null> {
   let ingredients: Product['ingredients'] = { slugs: [], declared: [] }
   try {
     const parsed = JSON.parse(row.ingredients ?? '{}') as Product['ingredients']
-    ingredients = { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? []), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
+    ingredients = { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? [], row.intake), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
   } catch {
     /* keep empty */
   }
@@ -174,10 +174,10 @@ export async function productCount() {
 }
 
 // Full rows for a handful of ids (성분 허브 목록·비교 화면). One query instead of one per product.
-const parseIngredients = (raw: string | null | undefined): Product['ingredients'] => {
+const parseIngredients = (raw: string | null | undefined, intake?: string | null): Product['ingredients'] => {
   try {
     const parsed = JSON.parse(raw ?? '{}') as Product['ingredients']
-    return { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? []), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
+    return { slugs: parsed.slugs ?? [], declared: resolveDeclared(parsed.declared ?? [], intake), kfcdb: parsed.kfcdb, blocked: parsed.blocked, withdrawn: parsed.withdrawn }
   } catch {
     return { slugs: [], declared: [] }
   }
@@ -185,11 +185,39 @@ const parseIngredients = (raw: string | null | undefined): Product['ingredients'
 
 // 저장된 slug·key가 라벨과 어긋나는 행을 라벨 기준으로 다시 풀어 줍니다(예: "비타민B12"가 "비타민B1" 패턴에 먼저 걸려
 // 티아민 기준으로 판정됨). 목록·판정이 라벨과 같은 성분 기준을 쓰도록 읽을 때 바로잡습니다.
-function resolveDeclared(declared: Declared[]): Declared[] {
+function resolveDeclared(declared: Declared[], intake?: string | null): Declared[] {
+  const dose = unitsPerDayText(intake)
   return declared.map((row) => {
     const entry = dictForLabel(row.label)
-    return entry && (entry.slug !== row.slug || entry.key !== row.key) ? { ...row, slug: entry.slug, key: entry.key } : row
+    let fixed = entry && (entry.slug !== row.slug || entry.key !== row.key) ? { ...row, slug: entry.slug, key: entry.key } : row
+    // 이미 저장된 값 중 분모(1일 총중량)를 1정 기준으로 잘못 곱한 행(unit-assumed)을
+    // 데이터 재구축 없이 읽을 때 바로잡습니다. normalize.mjs의 day-weight 판정과 같은 기준입니다.
+    if (fixed.basis === 'unit-assumed' && fixed.daily != null && dose && dose.perDay >= 2) {
+      const dm = String(fixed.per ?? '').match(/^([\d,.]+)\s*(mg|g)$/)
+      const denomMg = dm ? Number(dm[1].replace(/,/g, '')) * (dm[2] === 'g' ? 1000 : 1) : null
+      const solid = ['정', '캡슐', '캅셀', '알', '환', '개'].includes(dose.unit)
+      const dayWeight =
+        solid &&
+        denomMg != null &&
+        (dose.unitWeightMg
+          ? Math.abs(denomMg - dose.perDay * dose.unitWeightMg) / (dose.perDay * dose.unitWeightMg) < 0.15
+          : denomMg > 1600 && denomMg / dose.perDay <= 1200)
+      if (dayWeight) fixed = { ...fixed, daily: fixed.amount, basis: 'day-weight' }
+    }
+    return fixed
   })
+}
+
+// scripts/data/normalize.mjs unitsPerDay와 같은 섭취방법 해석(읽기 시점 정정용).
+function unitsPerDayText(intake?: string | null) {
+  const t = String(intake ?? '')
+  const m = t.match(/1일\s*(\d+)\s*회[^0-9]{0,12}?(?:1회\s*(?:에\s*)?)?([\d.]+)\s*(정|캡슐|캅셀|포|병|스틱|알|환|개|g|ml|스푼|방울)/)
+  const w = t.match(/\(\s*([\d,.]+)\s*(mg|g)\s*\)/)
+  const unitWeightMg = w ? Number(w[1].replace(/,/g, '')) * (w[2] === 'g' ? 1000 : 1) : null
+  if (m) return { perDay: Number(m[1]) * Number(m[2]), unit: m[3], unitWeightMg }
+  const d = t.match(/1일\s*섭취량\s*[:：]?\s*([\d.]+)\s*(정|캡슐|포|병|g|ml)/)
+  if (d) return { perDay: Number(d[1]), unit: d[2], unitWeightMg }
+  return null
 }
 
 // 이 제품이 정말 그 성분을 담았는지(표시 성분은 라벨 기준으로 다시 풀고, 기능성·원재료는 긴 이름 우선으로 읽습니다).
@@ -211,7 +239,7 @@ export async function productsByIds(ids: string[]): Promise<Product[]> {
   // Caller order (ranking order) is kept; ids that are missing or not yet published drop out.
   return ids.flatMap((id) => {
     const row = byId.get(id)
-    return row ? [{ ...row, ingredients: parseIngredients(row.ingredients) }] : []
+    return row ? [{ ...row, ingredients: parseIngredients(row.ingredients, row.intake) }] : []
   })
 }
 

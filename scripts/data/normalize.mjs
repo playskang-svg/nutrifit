@@ -75,7 +75,21 @@ export function parseDeclared(text, intake) {
     } else if (dose) {
       const dm = denom.match(/^([\d,.]+)\s*(mg|g)$/)
       const denomMg = dm ? toMg(Number(dm[1].replace(/,/g, '')), dm[2]) : null
-      if (denomMg && dose.unitWeightMg && Math.abs(denomMg - dose.unitWeightMg) / dose.unitWeightMg < 0.15) {
+      const solid = ['정', '캡슐', '캅셀', '알', '환', '개'].includes(dose.unit)
+      // 분모가 1일 총중량인 표시(예: MSM 1.5g/3.2g, 1일 4정)까지 1정 기준으로 곱하면
+      // 함량이 정수만큼 부풀려집니다. 1정 중량을 알면 분모≈1일 정수×1정 중량으로,
+      // 모르면 고형 제형에서 분모가 크고 1정 환산이 통상 범위일 때 1일 표시로 봅니다.
+      const dayWeight =
+        solid &&
+        dose.perDay >= 2 &&
+        denomMg &&
+        (dose.unitWeightMg
+          ? Math.abs(denomMg - dose.perDay * dose.unitWeightMg) / (dose.perDay * dose.unitWeightMg) < 0.15
+          : denomMg > 1600 && denomMg / dose.perDay <= 1200)
+      if (dayWeight) {
+        daily = amount
+        basis = 'day-weight'
+      } else if (denomMg && dose.unitWeightMg && Math.abs(denomMg - dose.unitWeightMg) / dose.unitWeightMg < 0.15) {
         daily = amount * dose.perDay
         basis = 'unit'
       } else if (denomMg && !['g', 'ml', '스푼'].includes(dose.unit)) {

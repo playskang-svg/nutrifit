@@ -19,6 +19,18 @@ describe('normalize', () => {
     expect(rows.find((r) => r.key === 'calcium_mg')).toMatchObject({ daily: 600, basis: 'unit' })
   })
 
+  it('does not multiply day-total-weight denominators by units per day', () => {
+    // 생기일상 MN+ 패턴: 기준규격 분모 3.2g은 1일 4정 총중량이라 표시량이 곧 1일 함량입니다.
+    const rows = parseDeclared('MSM : 표시량(1.5g/3.2g)\nN-아세틸글루코사민 : 표시량(0.5g/3.2g)', '1일 2회, 1회 2정')
+    expect(rows[0]).toMatchObject({ daily: 1.5, basis: 'day-weight' })
+    expect(rows[1]).toMatchObject({ daily: 0.5, basis: 'day-weight' })
+  })
+
+  it('still multiplies per-unit denominators by units per day', () => {
+    const rows = parseDeclared('아연 : 8.5mg/500mg', '1일 1회, 1회 2캡슐')
+    expect(rows[0]).toMatchObject({ daily: 17, basis: 'unit-assumed' })
+  })
+
   it('normalizes names for matching', () => {
     expect(normName('비타민 D(콜레칼시페롤)')).toBe('비타민d콜레칼시페롤')
   })
