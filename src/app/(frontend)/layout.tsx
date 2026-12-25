@@ -9,7 +9,9 @@ import { ReadingProgress } from '@/components/ReadingProgress'
 import { Reveal } from '@/components/Reveal'
 import { SiteChrome } from '@/components/Chrome'
 import { SiteFooter } from '@/components/SiteFooter'
+import { CoupangBanner } from '@/components/CoupangBanner'
 import { SiteHeader } from '@/components/SiteHeader'
+import { bannerFor } from '@/lib/banners'
 import { FOOTER_LINKS, HEADER_LINKS } from '@/globals/Navigation'
 import { isProdHost } from '@/lib/host'
 import { siteGraph } from '@/lib/jsonld'
@@ -64,6 +66,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nav = await payload.findGlobal({ slug: 'navigation' })
   // workers.dev previews and localhost must not serve ads or count visits.
   const live = isProdHost((await headers()).get('host'))
+  const topBanner = bannerFor('top-event')
+  const bottomBanner = bannerFor('bottom')
 
   return (
     <html lang="ko">
@@ -89,7 +93,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Disclosure />
         <ReadingProgress />
         <SiteHeader items={nav.header?.length ? nav.header : HEADER_LINKS} siteName={SITE_NAME} />
+        {live && topBanner ? <CoupangBanner banner={topBanner} /> : null}
         <main id="main">{children}</main>
+        {live && bottomBanner ? <CoupangBanner banner={bottomBanner} /> : null}
         <SiteFooter items={nav.footer?.length ? nav.footer : FOOTER_LINKS} />
         <SiteChrome />
         </div>
