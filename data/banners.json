@@ -10,5 +10,29 @@
       "width": 320,
       "height": 250
     }
+  },
+  "top-event": {
+    "wide": {
+      "id": 1072185,
+      "width": 728,
+      "height": 90
+    },
+    "narrow": {
+      "id": 1047146,
+      "width": 320,
+      "height": 250
+    }
+  },
+  "bottom": {
+    "wide": {
+      "id": 1047143,
+      "width": 680,
+      "height": 140
+    },
+    "narrow": {
+      "id": 1047146,
+      "width": 320,
+      "height": 250
+    }
   }
 }
