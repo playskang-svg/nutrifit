@@ -36,7 +36,7 @@ export function SiteFooter({ items }: { items: Item[] }) {
           </nav>
           <div className="nf-foot__info">
             <p>
-              <span>뉴트리핏 (nutrifit.kr) · 개인 운영</span>
+              <span>뉴트리핏 (nutrifit.kr) · 개인 운영 · 협업문의: <a href="mailto:contact@adbles.com">contact@adbles.com</a></span>
             </p>
             <p>
               <span>영양 성분과 건강 정보를 식약처·한국영양학회 등 공식 자료로 정리합니다.</span>
